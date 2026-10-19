@@ -1,0 +1,8 @@
+*
+!.gitignore
+!.htaccess
+!audio/
+audio/*
+!audio/covers/
+audio/covers/*
+!audio/covers/*.svg
