@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Content;
 use App\Models\Rating;
 use App\Http\Requests\StoreRatingRequest;
+use App\Support\SiteNotifications;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 
@@ -27,6 +28,18 @@ class RatingController extends Controller
         Rating::updateOrCreate(
             ['user_id' => $request->user()->id, 'content_id' => $content->id],
             ['rating' => $request->rating, 'profile_id' => $profileId]
+        );
+
+        SiteNotifications::notifyAdmins(
+            'New content rating',
+            $request->user()->displayName().' rated '.$content->title.' '.$request->rating.'/5.',
+            route('contents.show', $content),
+            'rating',
+            (int) $request->user()->id,
+            array_merge(
+                SiteNotifications::actorMeta($request->user(), $content->title),
+                ['content_id' => $content->id, 'rating' => (int) $request->rating],
+            ),
         );
 
 

@@ -1,13 +1,31 @@
 {
+  "_index.esm-oGf-b6Wn.js": {
+    "file": "assets/index.esm-oGf-b6Wn.js",
+    "name": "index.esm",
+    "isDynamicEntry": true
+  },
+  "node_modules/@firebase/auth/dist/esm/index.js": {
+    "file": "assets/index-CEVUi3QY.js",
+    "name": "index",
+    "src": "node_modules/@firebase/auth/dist/esm/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_index.esm-oGf-b6Wn.js"
+    ]
+  },
   "resources/css/app.css": {
-    "file": "assets/app-v3C4nAha.css",
+    "file": "assets/app-CBYEhplb.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-DreHeZC1.js",
+    "file": "assets/app-CktUnGL5.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "_index.esm-oGf-b6Wn.js",
+      "node_modules/@firebase/auth/dist/esm/index.js"
+    ]
   }
 }

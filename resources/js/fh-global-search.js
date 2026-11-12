@@ -166,6 +166,7 @@ const FhGlobalSearch = (() => {
             lastFocused = document.activeElement;
             modal.classList.add('is-open');
             modal.setAttribute('aria-hidden', 'false');
+            modal.inert = false;
             document.body.classList.add('fh-global-search-open');
             loadHistory();
         }
@@ -189,6 +190,7 @@ const FhGlobalSearch = (() => {
     function close() {
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
+        modal.inert = true;
         document.body.classList.remove('fh-global-search-open');
         requestController?.abort();
         window.clearTimeout(debounceTimer);

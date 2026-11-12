@@ -18,7 +18,7 @@ class ContentController extends Controller
     {
         $contents = Content::with(['user', 'category'])
             ->where('user_id', $request->user()->id)
-            ->whereNotIn('type', ['music', 'podcast'])
+            ->excludeAudioContent()
             ->latest()
             ->paginate(10);
 
@@ -78,6 +78,7 @@ class ContentController extends Controller
             : null;
         $comments = $content->comments()
             ->with('user:id,name,email,avatar,updated_at,is_admin,banned_at')
+            ->with('staffReactions.user:id,name,email,avatar,updated_at,is_admin,role')
             ->where('status', 'approved')
             ->whereNull('parent_id')
             ->leftJoin('users as comment_authors', 'comment_authors.id', '=', 'content_comments.user_id')
@@ -101,6 +102,7 @@ class ContentController extends Controller
                 ->where('status', 'approved')
                 ->whereIn('parent_id', $threadParents->modelKeys())
                 ->with('user:id,name,email,avatar,updated_at,is_admin,banned_at')
+                ->with('staffReactions.user:id,name,email,avatar,updated_at,is_admin,role')
                 ->withCount([
                     'reactions as likes_count' => fn ($query) => $query->where('reaction', 'like'),
                     'reactions as dislikes_count' => fn ($query) => $query->where('reaction', 'dislike'),
@@ -157,7 +159,7 @@ class ContentController extends Controller
         // Related chain: same genre OR category, excluding self, ordered by views
         $related = Content::with('category')
             ->where('status', 'published')
-            ->whereNotIn('type', ['music', 'podcast'])
+            ->excludeAudioContent()
             ->where('id', '!=', $content->id)
             ->where(function ($q) use ($content) {
                 $q->where('genre', $content->genre)

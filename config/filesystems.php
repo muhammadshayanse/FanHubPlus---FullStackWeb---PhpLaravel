@@ -54,7 +54,9 @@ return [
                 ? rtrim(env('ASSET_URL'), '/').'/storage'
                 : (env('APP_URL') ? rtrim(env('APP_URL'), '/').'/media' : '/media'),
             'visibility' => 'public',
-            'serve' => true,
+            // MediaController owns /media so path checks and the media.public
+            // route name stay consistent across local and shared hosting.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

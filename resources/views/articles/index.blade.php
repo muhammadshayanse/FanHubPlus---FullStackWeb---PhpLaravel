@@ -5,7 +5,7 @@
         </div>
     </x-slot>
 
-    <div class="py-8">
+    <div class="fh-library-page fh-articles-page py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))

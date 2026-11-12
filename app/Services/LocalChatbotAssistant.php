@@ -45,7 +45,7 @@ class LocalChatbotAssistant
             $noun = 'published titles';
             $pageUrl = route('explore');
             $query = Content::query()->with('category')
-                ->where('status', 'published')->whereNotIn('type', ['music', 'podcast'])
+                ->where('status', 'published')->excludeAudioContent()
                 ->orderBy('title');
             $recordCount = (clone $query)->count();
             $records = $query->limit(25)->get(['id', 'category_id', 'title', 'genre', 'year', 'type'])
@@ -254,8 +254,8 @@ class LocalChatbotAssistant
         if (preg_match('/\b(create|make|new|sign ?up|register|account|id)\b/u', $text)
             && preg_match('/\b(account|id|register|sign ?up|create|make|ban\p{L}*)\b/u', $text)) {
             return $romanUrdu
-                ? 'FanHub+ account banane ke liye [Sign up page](' . route('register') . ') kholen, apna naam, email aur password dein. Pehle se account hai? [Yahan login karein](' . route('login') . ').'
-                : 'Create your FanHub+ account from the [Sign up page](' . route('register') . '). Add your name, email, and password, then sign in. Already registered? [Log in here](' . route('login') . ').';
+                ? '[Sign up page](' . route('register') . ') par email/password ya Google se account banayein. Pehle se account hai? [Login page](' . route('login') . ') par password ya Google dono options hain.'
+                : 'Create an account with email and password or Google from the [sign up page](' . route('register') . '). Already registered? Use email/password or Google on the [login page](' . route('login') . ').';
         }
 
         $pageLinks = [

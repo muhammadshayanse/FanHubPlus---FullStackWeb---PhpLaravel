@@ -1,6 +1,13 @@
 <article id="comments-{{ $comment->id }}" class="scroll-mt-28 {{ $depth === 0 ? 'border-b border-gray-800/70 py-3' : 'py-1.5' }}">
     <div @class(['flex gap-3' => $depth === 0, 'flex gap-2' => $depth > 0])>
-        <img src="{{ $comment->user?->avatarUrl() ?? asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src='{{ asset('images/fanhub-avatar.svg') }}'" alt="" @class(['h-10 w-10' => $depth === 0, 'h-7 w-7' => $depth > 0, 'shrink-0 rounded-full border border-violet-400/30 bg-gray-800 object-cover'])>
+        @if ($comment->user)
+            <button type="button" data-avatar-lightbox-trigger data-avatar-src="{{ $comment->user->avatarUrl() }}" data-avatar-alt="{{ $comment->user->name }} profile photo" aria-label="Preview {{ $comment->user->name }}'s profile photo" title="Preview profile photo" @class(['group relative block h-10 w-10' => $depth === 0, 'group relative block h-7 w-7' => $depth > 0, 'shrink-0 overflow-hidden rounded-full border border-violet-400/30 bg-gray-800 p-0'])>
+                <img src="{{ $comment->user->avatarUrl() }}" onerror="this.onerror=null;this.src='{{ asset('images/fanhub-avatar.svg') }}'" alt="" class="h-full w-full rounded-full object-cover">
+                <span class="fh-avatar-hover-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
+            </button>
+        @else
+            <img src="{{ asset('images/fanhub-avatar.svg') }}" alt="" @class(['h-10 w-10' => $depth === 0, 'h-7 w-7' => $depth > 0, 'shrink-0 rounded-full border border-violet-400/30 bg-gray-800 object-cover'])>
+        @endif
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5">
                 <span @class(['text-sm' => $depth === 0, 'text-xs' => $depth > 0, 'font-semibold text-white' => $comment->user, 'font-semibold text-rose-300' => ! $comment->user])>{{ $comment->user?->displayName() ?? 'Unavailable' }}</span>
@@ -49,6 +56,23 @@
                     <span class="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-rose-400/20 bg-rose-500/5 px-3 font-medium text-rose-200/80">Interactions disabled <span class="text-rose-200/60">· Like {{ $comment->likes_count }} · Dislike {{ $comment->dislikes_count }}</span></span>
                 @endif
             </div>
+
+            @if ($comment->staffReactions->isNotEmpty())
+                <div class="mt-2 flex flex-wrap items-center gap-2" aria-label="Admin and owner reactions">
+                    @foreach ($comment->staffReactions as $staffReaction)
+                        @if ($staffReaction->user)
+                            @php($staffUser = $staffReaction->user)
+                            <span class="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/5 py-1 pl-1 pr-2.5 text-[11px] font-medium text-amber-200"
+                                  title="{{ $staffUser->displayName() }} ({{ $staffUser->isSuperAdmin() ? 'Owner' : 'Admin' }}) {{ $staffReaction->reaction === 'like' ? 'liked' : 'disliked' }} this comment">
+                                <button type="button" data-avatar-lightbox-trigger data-avatar-src="{{ $staffUser->avatarUrl() }}" data-avatar-alt="{{ $staffUser->displayName() }} profile photo" aria-label="Preview {{ $staffUser->displayName() }} profile photo" class="h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300/40 p-0">
+                                    <img src="{{ $staffUser->avatarUrl() }}" onerror="this.onerror=null;this.src='{{ asset('images/fanhub-avatar.svg') }}'" alt="" class="h-full w-full rounded-full object-cover">
+                                </button>
+                                <span>{{ $staffUser->isSuperAdmin() ? 'Owner' : 'Admin' }} {{ $staffUser->displayName() }} {{ $staffReaction->reaction === 'like' ? 'liked' : 'disliked' }}</span>
+                            </span>
+                        @endif
+                    @endforeach
+                </div>
+            @endif
 
             @include('contents.partials.comment-actions', ['comment' => $comment])
 

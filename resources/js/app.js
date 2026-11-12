@@ -13,3 +13,4 @@ import './fh-avatar-cropper.js';
 import './fh-avatar-lightbox.js';
 import './bookmark-actions.js';
 import './fh-scroll-reveal.js';
+import './firebase-google-auth.js';

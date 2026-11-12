@@ -2,7 +2,7 @@
     @push('head')
     @endpush
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="fh-merch-index max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
         {{-- Header --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
@@ -26,7 +26,7 @@
 
         {{-- Filters --}}
         <form method="GET" action="{{ route('merchandise.index') }}"
-              class="flex flex-wrap gap-3 mb-8 items-end">
+              class="fh-merch-index__filters flex flex-wrap gap-3 mb-8 items-end">
 
             <div class="flex flex-col gap-1">
                 <label class="text-xs text-gray-400 font-medium">Category</label>
@@ -78,7 +78,7 @@
 
         {{-- Grid --}}
         @if ($items->isEmpty())
-            <div class="text-center py-24 text-gray-500">
+            <div class="fh-merch-index__empty text-center py-24 text-gray-500">
                 <svg class="w-12 h-12 mx-auto mb-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
                 <p class="text-lg font-medium">No merchandise found</p>
                 <p class="text-sm mt-1">Try adjusting your filters.</p>

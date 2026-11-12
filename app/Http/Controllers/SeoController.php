@@ -58,14 +58,14 @@ class SeoController extends Controller
 
             $remaining = max(0, 50000 - $urls->count());
             Category::query()->where('status', 'active')
-                ->whereHas('contents', fn ($query) => $query->where('status', 'published')->whereNotIn('type', ['music', 'podcast']))
+                ->whereHas('contents', fn ($query) => $query->where('status', 'published')->excludeAudioContent())
                 ->orderBy('slug')->limit($remaining)->get(['slug', 'updated_at'])
                 ->each(function (Category $category) use ($urls, $base): void {
                     $urls->push(['loc' => $base.'/category/'.$category->slug, 'lastmod' => $category->updated_at, 'changefreq' => 'weekly', 'priority' => '0.7']);
                 });
 
             $remaining = max(0, 50000 - $urls->count());
-            Content::query()->where('status', 'published')->whereNotIn('type', ['music', 'podcast'])
+            Content::query()->where('status', 'published')->excludeAudioContent()
                 ->orderByDesc('updated_at')->limit($remaining)->get(['id', 'updated_at'])
                 ->each(function (Content $content) use ($urls, $base): void {
                     $urls->push(['loc' => $base.'/contents/'.$content->id, 'lastmod' => $content->updated_at, 'changefreq' => 'weekly', 'priority' => '0.7']);

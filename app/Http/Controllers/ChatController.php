@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ChatSession;
 use App\Models\Profile;
 use App\Services\AnalyticsLogger;
+use App\Services\ChatbotContextBuilder;
 use App\Services\ChatbotAssistant;
-use App\Services\LocalChatbotAssistant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -40,76 +40,110 @@ class ChatController extends Controller
         );
     }
 
-    /** POST /chat/message — process user message, return bot reply */
-    public function message(Request $request, AnalyticsLogger $logger, LocalChatbotAssistant $localAssistant, ChatbotAssistant $assistant): StreamedResponse
+    /** Return the signed-in account's persisted conversations. */
+    public function conversations(Request $request): JsonResponse
     {
+        $sessions = ChatSession::query()->where('user_id', $request->user()->id)
+            ->withCount('messages')->latest('updated_at')->limit(100)->get();
+
+        return response()->json($sessions->map(fn (ChatSession $session) => [
+            'session_id' => $session->session_id,
+            'title' => $session->title ?: 'New chat',
+            'messages_count' => $session->messages_count,
+            'updated_at' => $session->updated_at?->toISOString(),
+        ]));
+    }
+
+    public function rename(Request $request, string $sessionId): JsonResponse
+    {
+        $data = $request->validate(['title' => ['required', 'string', 'min:1', 'max:80']]);
+        $session = ChatSession::query()->where('session_id', $sessionId)
+            ->where('user_id', $request->user()->id)->firstOrFail();
+        $session->update(['title' => trim($data['title'])]);
+
+        return response()->json(['ok' => true, 'title' => $session->title]);
+    }
+
+    public function destroy(Request $request, string $sessionId): JsonResponse
+    {
+        $session = ChatSession::query()->where('session_id', $sessionId)
+            ->where('user_id', $request->user()->id)->firstOrFail();
+        $session->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** POST /chat/message — process user message, return bot reply */
+    public function message(Request $request, AnalyticsLogger $logger, ChatbotAssistant $assistant, ChatbotContextBuilder $contextBuilder): StreamedResponse
+    {
+        $isRegenerate = $request->boolean('regenerate');
         $request->validate([
             'session_id' => ['required', 'string', 'max:64', 'regex:/\S/'],
-            'message'    => ['required', 'string', 'max:1000', 'regex:/\S/'],
+            'message'    => [$isRegenerate ? 'nullable' : 'required', 'string', 'max:1000', 'regex:/\S/'],
+            'regenerate' => ['sometimes', 'boolean'],
         ]);
 
         $sessionId = trim((string) $request->input('session_id'));
-        $userText  = trim((string) $request->input('message'));
-
         $profile = $this->activeProfile($request);
-        $session = ChatSession::firstOrCreate(['session_id' => $sessionId], [
-            'user_id' => $request->user()?->id,
-            'profile_id' => $profile?->id,
-            'title' => mb_substr($userText, 0, 80),
-        ]);
+        $session = $isRegenerate
+            ? ChatSession::where('session_id', $sessionId)->firstOrFail()
+            : ChatSession::firstOrCreate(['session_id' => $sessionId], [
+                'user_id' => $request->user()?->id,
+                'profile_id' => $profile?->id,
+                'title' => mb_substr(trim((string) $request->input('message')), 0, 80),
+            ]);
         abort_unless($this->ownsSession($session, $request), 403);
         if ($request->user() && ($session->user_id !== $request->user()->id || $session->profile_id !== $profile?->id)) {
             $session->update(['user_id' => $request->user()->id, 'profile_id' => $profile?->id]);
         }
 
-        $session->messages()->create([
-            'sender'     => 'user',
-            'message'    => $userText,
-            'created_at' => now(),
-        ]);
+        if ($isRegenerate) {
+            $lastUser = $session->messages()->where('sender', 'user')->latest('id')->firstOrFail();
+            $session->messages()->where('sender', 'bot')->where('id', '>', $lastUser->id)->delete();
+            $userText = $lastUser->message;
+        } else {
+            $userText = trim((string) $request->input('message'));
+            $session->messages()->create([
+                'sender' => 'user',
+                'message' => $userText,
+                'created_at' => now(),
+            ]);
+        }
+        $session->touch();
 
-        return response()->stream(function () use ($localAssistant, $assistant, $session, $logger, $sessionId, $userText): void {
+        return response()->stream(function () use ($assistant, $contextBuilder, $session, $logger, $sessionId, $userText): void {
+            ignore_user_abort(true);
             try {
-                if ($assistant->isConfigured() && config('chatbot.enabled')) {
-                    $history = $session->messages()->orderByDesc('id')->limit(12)->get()->reverse()->values();
-                    $messages = $history->map(fn ($message) => [
-                        'role' => $message->sender === 'bot' ? 'assistant' : 'user',
-                        'content' => $message->message,
-                    ])->all();
-                    $context = 'FanHub+ pages: Explore ' . route('explore', absolute: false)
-                        . '; categories ' . route('categories.index', absolute: false)
-                        . '; articles ' . route('articles.index', absolute: false)
-                        . '; events ' . route('events.index', absolute: false)
-                        . '; shop ' . route('merchandise.index', absolute: false)
-                        . '; FAQs ' . route('faqs.index', absolute: false)
-                        . '. Recommend only titles or items present in the user-provided context. Never invent account data.';
-                    $reply = $assistant->reply($messages, $context);
-                    $this->logChatEventSafely($logger, 'chatbot_ai_reply', ['session_id' => $sessionId]);
-                } else {
-                    $reply = $localAssistant->reply($userText);
-                    $this->logChatEventSafely($logger, 'chatbot_local_reply', ['session_id' => $sessionId]);
-                }
+                if (! config('chatbot.enabled')) throw new \RuntimeException('Chatbot is disabled.');
+                if (! $assistant->isConfigured()) throw new \RuntimeException('AI provider is not configured.');
+
+                $history = $session->messages()->orderByDesc('id')->limit(12)->get()->reverse()->values();
+                $messages = $history->map(fn ($message) => [
+                    'role' => $message->sender === 'bot' ? 'assistant' : 'user',
+                    'content' => $message->message,
+                ])->all();
+                $reply = $assistant->streamReply($messages, $contextBuilder->forMessage($userText), function (string $delta): bool {
+                    echo 'data: ' . json_encode(['delta' => $delta], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n\n";
+                    if (ob_get_level() > 0) @ob_flush();
+                    flush();
+                    return connection_aborted() === 0;
+                });
+                $this->logChatEventSafely($logger, 'chatbot_ai_reply', ['session_id' => $sessionId]);
             } catch (\Throwable $exception) {
-                Log::warning('Chatbot provider failed; using local reply.', [
+                Log::warning('Chatbot AI provider failed.', [
                     'exception' => class_basename($exception),
-                    'reason' => $exception->getMessage(),
                 ]);
-                try {
-                    $reply = $localAssistant->reply($userText);
-                    $this->logChatEventSafely($logger, 'chatbot_local_reply', ['session_id' => $sessionId]);
-                } catch (\Throwable $fallbackException) {
-                    Log::warning('Chatbot local fallback failed.', ['exception' => class_basename($fallbackException)]);
-                    $reply = 'I could not load that answer right now. Please try again shortly.';
-                }
+                $error = ! $assistant->isConfigured()
+                    ? 'The AI assistant is not configured yet. Please add a valid OpenAI API key and try again.'
+                    : 'The AI assistant is temporarily unavailable. Please try again shortly.';
+                echo 'data: ' . json_encode(['error' => $error], JSON_UNESCAPED_UNICODE) . "\n\n";
+                if (ob_get_level() > 0) @ob_flush();
+                flush();
+                return;
             }
 
             $botMessage = $session->messages()->create(['sender' => 'bot', 'message' => $reply, 'created_at' => now()]);
-            preg_match_all('/.{1,60}/us', $reply, $chunks);
-            foreach ($chunks[0] as $chunk) {
-                echo 'data: ' . json_encode(['delta' => $chunk], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n\n";
-                if (ob_get_level() > 0) @ob_flush();
-                flush();
-            }
+            $session->touch();
             echo 'data: ' . json_encode(['done' => true, 'message_id' => $botMessage->id]) . "\n\n";
             if (ob_get_level() > 0) @ob_flush();
             flush();

@@ -9,19 +9,22 @@
 --}}
 <div id="chatbot"
      x-data="chatbot()"
-     @keydown.escape.window="if (open) close()"
+     @keydown.escape.window="if (open) close(true)"
      @click.outside="if (open) close()"
      data-chatbot-identity="{{ auth()->check() ? 'user-'.auth()->id().'-profile-'.(session('active_profile_id') ?? 'default') : 'guest' }}"
      data-chatbot-authenticated="{{ auth()->check() ? 'true' : 'false' }}"
      data-chat-history-url="{{ route('chat.history', absolute: false) }}"
+     data-chat-conversations-url="{{ route('chat.conversations', absolute: false) }}"
      data-chat-message-url="{{ route('chat.message', absolute: false) }}"
      data-chat-clear-url="{{ route('chat.clear', absolute: false) }}"
+     data-chat-rename-base="{{ url('/chat/conversations') }}"
+     data-chat-delete-base="{{ url('/chat/conversations') }}"
      data-chat-feedback-url="{{ route('chat.feedback', ['message' => '__MESSAGE__'], absolute: false) }}"
      class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3
             max-sm:bottom-0 max-sm:right-0 max-sm:left-0 max-sm:items-stretch">
 
     {{-- ── Chat window ──────────────────────────────────────────────────── --}}
-    <div x-show="userOpened && open"
+    <div id="fhChatDialog" x-show="userOpened && open"
          x-cloak
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 translate-y-4 scale-95"
@@ -32,24 +35,32 @@
          class="chatbot-window w-80 sm:w-96 bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden
                 max-sm:w-full max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:border-x-0 max-sm:border-b-0
                 max-h-[520px] max-sm:max-h-[70vh]"
+         role="dialog" aria-modal="false" aria-label="FanHub Assistant"
          x-cloak>
 
         {{-- Header --}}
         <div class="chatbot-header flex items-center justify-between px-4 py-3 shrink-0">
-            <div class="flex items-center gap-2.5">
-                <div class="chatbot-status-dot w-2 h-2 rounded-full animate-pulse"></div>
+            <div class="chatbot-brand flex min-w-0 items-center gap-3">
+                <div class="chatbot-brand-mark" aria-hidden="true">
+                    <img src="{{ asset('favicon.png') }}" alt="" class="chatbot-brand-favicon" />
+                    <span class="chatbot-status-dot" aria-label="Assistant online"></span>
+                </div>
                 <div>
                     <span class="block text-white text-sm font-semibold">FanHub Assistant</span>
-                    <span class="block text-[10px] text-violet-200/80">@auth Your guide to the fandom @else Sign in to start chatting @endauth</span>
+                    <span class="chatbot-subtitle block text-[10px] text-violet-200/80">@auth Your fandom guide @else Chat with FanHub @endauth</span>
                 </div>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="chatbot-header-actions flex items-center gap-2">
                 @auth
-                <button @click="clearChat()" title="Clear chat"
-                        class="text-indigo-200 hover:text-white transition text-xs">Clear</button>
+                <button @click="showConversations = !showConversations; loadConversations()" title="Conversation history"
+                        class="chatbot-header-action text-indigo-200 hover:text-white transition text-xs">History</button>
+                <button @click="newChat()" title="Start a new chat"
+                        class="chatbot-header-action text-indigo-200 hover:text-white transition text-xs">New chat</button>
+                <button @click="clearChat()" :disabled="typing" title="Clear messages"
+                        class="chatbot-header-action chatbot-header-action--clear text-indigo-200 hover:text-white transition text-xs">Clear</button>
                 @endauth
-                <button type="button" @click.stop.prevent="close()"
-                        class="text-indigo-200 hover:text-white transition"
+                <button type="button" @click.stop.prevent="close(true)"
+                        class="chatbot-close text-indigo-200 hover:text-white transition"
                         aria-label="Close chat">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -57,6 +68,31 @@
                 </button>
             </div>
         </div>
+
+        <div class="flex flex-1 min-h-0 overflow-hidden">
+        @auth
+        <aside x-show="showConversations" x-cloak class="w-52 shrink-0 border-r border-gray-700/70 bg-black/10 p-2 overflow-y-auto max-sm:absolute max-sm:inset-x-0 max-sm:top-14 max-sm:bottom-20 max-sm:z-20 max-sm:w-full max-sm:bg-gray-950/95">
+            <div class="mb-2 flex items-center justify-between px-2 py-1">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Your chats</span>
+                <button type="button" @click="loadConversations()" aria-label="Refresh chat history" class="text-xs text-violet-300 hover:text-white">Refresh</button>
+            </div>
+            <template x-for="conversation in conversations" :key="conversation.session_id">
+                <div class="group mb-1 flex items-center gap-1 rounded-lg" :class="conversation.session_id === sessionId ? 'bg-violet-500/15' : 'hover:bg-white/5'">
+                    <button type="button" @click="selectConversation(conversation.session_id)" class="min-w-0 flex-1 px-2 py-2 text-left text-xs text-gray-200">
+                        <span class="block truncate" x-text="conversation.title"></span>
+                        <span class="mt-0.5 block text-[10px] leading-relaxed text-gray-500">
+                            <span x-text="conversation.messages_count + ' messages'"></span>
+                            <span aria-hidden="true"> · </span>
+                            <time :datetime="conversation.updated_at" x-text="formatConversationTime(conversation.updated_at)"></time>
+                        </span>
+                    </button>
+                    <button type="button" @click.stop="renameConversation(conversation)" :aria-label="'Rename '+conversation.title" title="Rename" class="px-1 text-gray-500 hover:text-white">✎</button>
+                    <button type="button" @click.stop="deleteConversation(conversation)" :aria-label="'Delete '+conversation.title" title="Delete" class="px-2 text-gray-500 hover:text-rose-300">×</button>
+                </div>
+            </template>
+            <p x-show="!conversations.length && !conversationsLoading" class="px-2 py-3 text-xs text-gray-500">Your saved conversations will appear here.</p>
+        </aside>
+        @endauth
 
         {{-- Messages --}}
         <div id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text" class="chatbot-messages min-w-0 w-full @auth flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain @else flex-none @endauth px-4 py-3 space-y-3 text-sm">
@@ -69,7 +105,7 @@
                 @auth
                 <p class="mt-1 text-xs leading-relaxed text-gray-400">Discover fan stories, videos, events and more. I can help you find your way around.</p>
                 <p class="mt-3 text-xs font-medium text-gray-300">What can I help you with?</p>
-                <div class="mt-3 flex flex-wrap gap-2">
+                <div class="chatbot-prompts mt-3 grid gap-2">
                     <button type="button" @click="ask('How do I manage my profile?')" class="fh-chat-prompt">Manage my profile</button>
                     <button type="button" @click="ask('Where are my event bookings?')" class="fh-chat-prompt">My event bookings</button>
                     <button type="button" @click="ask('Where can I find videos and content?')" class="fh-chat-prompt">Find content</button>
@@ -123,12 +159,16 @@
                         </button>
                         <span x-show="msg.feedback" x-text="msg.feedback === 1 ? 'Thanks for the feedback!' : 'We will improve this response.'" role="status" aria-live="polite"></span>
                     </div>
+                    <div x-show="msg.sender === 'bot' && msg.id" class="flex items-center gap-2 px-1 pb-1 text-[10px] text-gray-500">
+                        <button type="button" @click="copyMessage(msg)" class="hover:text-violet-300">Copy</button>
+                        <button type="button" x-show="i >= messages.length - 2" @click="regenerateLast()" class="hover:text-violet-300">Regenerate</button>
+                    </div>
                 </div>
             </template>
 
             {{-- Typing indicator --}}
             @auth
-            <div x-show="typing" x-cloak class="flex justify-start">
+            <div x-show="typing" x-cloak class="chatbot-typing-row flex justify-start" role="status" aria-label="FanHub Assistant is typing">
                 <div class="chatbot-typing bg-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1">
                     <span class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay:0ms"></span>
                     <span class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay:150ms"></span>
@@ -137,12 +177,13 @@
             </div>
             @endauth
         </div>
+        </div>
 
         {{-- Chat input is member-only. Guests only receive the sign-in guide above. --}}
         @auth
         <div class="px-3 py-3 border-t border-gray-800 shrink-0">
             <form @submit.prevent="sendMessage()" class="flex gap-2">
-                <input x-model="input"
+                <input x-ref="chatInput" x-model="input"
                        type="text"
                        placeholder="Type a message…"
                        maxlength="1000"
@@ -150,7 +191,8 @@
                        class="min-w-0 flex-1 bg-gray-800 border border-gray-700 text-white text-sm rounded-xl px-3 py-2
                               focus:outline-none focus:border-indigo-500"
                        :disabled="typing" />
-                <button type="submit"
+                <button type="button" x-show="typing" @click="stopGeneration()" class="rounded-xl border border-rose-400/30 px-3 text-xs font-medium text-rose-200 hover:bg-rose-400/10" aria-label="Stop response generation">Stop</button>
+                <button type="submit" x-show="!typing"
                         :disabled="!input.trim() || typing"
                         class="w-10 shrink-0 px-3 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded-xl transition flex items-center justify-center"
                         aria-label="Send message">
@@ -172,12 +214,13 @@
     </div>
 
     {{-- ── Toggle button ────────────────────────────────────────────────── --}}
-    <button type="button" @click="toggle()"
+    <button x-ref="chatToggle" type="button" @click="toggle()"
             data-chatbot-toggle
+            aria-controls="fhChatDialog"
             :aria-label="userOpened && open ? 'Close chat assistant' : 'Open chat assistant'"
             :aria-expanded="(userOpened && open).toString()"
-            class="w-14 h-14 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full shadow-lg
-                   flex items-center justify-center transition-all duration-200 hover:scale-110 relative
+            class="chatbot-launcher w-14 h-14 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full shadow-lg
+                   flex items-center justify-center transition-all duration-200 relative
                    max-sm:self-end max-sm:mr-5 max-sm:mb-5">
         <svg x-show="!userOpened || !open" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -211,6 +254,11 @@ function chatbot() {
         sessionRetrying: false,
         authenticated: false,
         endpoints: {},
+        conversations: [],
+        conversationsLoading: false,
+        showConversations: false,
+        activeRequest: null,
+        userStopped: false,
 
         init() {
             // Never restore an expanded widget after a reload or BFCache return.
@@ -230,9 +278,12 @@ function chatbot() {
             this.authenticated = this.$el.dataset.chatbotAuthenticated === 'true';
             this.endpoints = {
                 history: this.$el.dataset.chatHistoryUrl,
+                conversations: this.$el.dataset.chatConversationsUrl,
                 message: this.$el.dataset.chatMessageUrl,
                 clear: this.$el.dataset.chatClearUrl,
                 feedback: this.$el.dataset.chatFeedbackUrl,
+                rename: this.$el.dataset.chatRenameBase,
+                delete: this.$el.dataset.chatDeleteBase,
             };
             this.storageKey = 'chat_session_id:' + identity;
             try {
@@ -260,6 +311,18 @@ function chatbot() {
             }
         },
 
+        formatConversationTime(value) {
+            if (!value) return 'Date unavailable';
+            const timestamp = new Date(value);
+            if (Number.isNaN(timestamp.getTime())) return 'Date unavailable';
+
+            return new Intl.DateTimeFormat('en-PK', {
+                timeZone: 'Asia/Karachi',
+                dateStyle: 'medium',
+                timeStyle: 'short',
+            }).format(timestamp);
+        },
+
         ask(prompt) {
             this.input = prompt;
             this.sendMessage();
@@ -271,6 +334,7 @@ function chatbot() {
             this.userOpened = true;
             if (this.open) {
                 this.unread = 0;
+                this.$nextTick(() => this.$refs.chatInput?.focus({ preventScroll: true }));
                 if (!this.historyLoaded) {
                     this.loadHistory();
                 } else {
@@ -279,9 +343,10 @@ function chatbot() {
             }
         },
 
-        close() {
+        close(returnFocus = false) {
             this.open = false;
             this.userOpened = false;
+            if (returnFocus) this.$nextTick(() => this.$refs.chatToggle?.focus({ preventScroll: true }));
         },
 
         async loadHistory() {
@@ -311,6 +376,23 @@ function chatbot() {
                 this.messages = data
                     .filter((message) => message && ['user', 'bot'].includes(message.sender) && String(message.message ?? '').trim() !== '')
                     .map((message) => ({ ...message, message: String(message.message ?? '') }));
+                if (this.messages.length === 0) {
+                    await this.loadConversations();
+                    const latest = this.conversations[0];
+                    if (latest && latest.session_id !== this.sessionId) {
+                        this.sessionId = latest.session_id;
+                        this.persistSessionId();
+                        const latestUrl = new URL(this.endpoints.history, window.location.href);
+                        latestUrl.searchParams.set('session_id', this.sessionId);
+                        const latestResponse = await fetch(latestUrl, { signal: controller.signal });
+                        if (!latestResponse.ok) throw new Error(`HTTP ${latestResponse.status}`);
+                        const latestMessages = await latestResponse.json();
+                        if (!Array.isArray(latestMessages)) throw new Error('Invalid history response');
+                        this.messages = latestMessages
+                            .filter((message) => message && ['user', 'bot'].includes(message.sender) && String(message.message ?? '').trim() !== '')
+                            .map((message) => ({ ...message, message: String(message.message ?? '') }));
+                    }
+                }
             } catch (error) {
                 this.historyError = error.name === 'AbortError'
                     ? 'Chat history took too long to load. You can still start a new message.'
@@ -324,12 +406,18 @@ function chatbot() {
             }
         },
 
-        async sendMessage() {
-            const text = this.input.trim();
+        async sendMessage(regenerate = false, textOverride = null) {
+            const text = String(textOverride ?? this.input).trim();
             if (!text) return;
+            this.userStopped = false;
 
-            // Push user message immediately (optimistic)
-            this.messages.push({ sender: 'user', message: text });
+            // Keep the original user turn in place when regenerating its reply.
+            if (regenerate) {
+                const lastBotIndex = this.messages.map((message) => message.sender).lastIndexOf('bot');
+                if (lastBotIndex >= 0) this.messages.splice(lastBotIndex, 1);
+            } else {
+                this.messages.push({ sender: 'user', message: text });
+            }
             this.input   = '';
             this.typing  = true;
             this.historyError = '';
@@ -343,6 +431,7 @@ function chatbot() {
             }
 
             const controller = new AbortController();
+            this.activeRequest = controller;
             const timeout = setTimeout(() => controller.abort(), 60000);
             let botMessageIndex = null;
             try {
@@ -354,7 +443,7 @@ function chatbot() {
                         'Accept': 'text/event-stream',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
-                    body: JSON.stringify({ session_id: this.sessionId, message: text }),
+                    body: JSON.stringify({ session_id: this.sessionId, message: text, regenerate }),
                 });
 
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -377,6 +466,7 @@ function chatbot() {
                         const line = frame.split('\n').find((part) => part.startsWith('data: '));
                         if (!line) continue;
                         const event = JSON.parse(line.slice(6));
+                        if (event.error) throw new Error('AI_ERROR:' + event.error);
                         if (event.delta) this.messages[botMessageIndex].message += event.delta;
                         if (event.message_id) this.messages[botMessageIndex].id = event.message_id;
                         this.$nextTick(() => this.scrollToBottom());
@@ -386,6 +476,7 @@ function chatbot() {
                     const line = buffer.split('\n').find((part) => part.startsWith('data: '));
                     if (line) {
                         const event = JSON.parse(line.slice(6));
+                        if (event.error) throw new Error('AI_ERROR:' + event.error);
                         if (event.delta) this.messages[botMessageIndex].message += event.delta;
                         if (event.message_id) this.messages[botMessageIndex].id = event.message_id;
                     }
@@ -394,8 +485,14 @@ function chatbot() {
                     this.messages[botMessageIndex].message = 'I could not get a reply right now. Please try again shortly.';
                 }
                 this.sessionRetrying = false;
+                this.loadConversations();
                 if (!this.open) this.unread++;
             } catch (error) {
+                if (error.name === 'AbortError' && this.userStopped) {
+                    if (botMessageIndex === null) this.messages.push({ sender: 'bot', message: 'Response generation stopped.' });
+                    this.userStopped = false;
+                    return;
+                }
                 if (error.message === 'HTTP 403' && !this.sessionRetrying) {
                     // Recover once from legacy sessions made before chats were account-scoped.
                     this.sessionRetrying = true;
@@ -403,7 +500,7 @@ function chatbot() {
                     this.persistSessionId();
                     this.historyLoaded = false;
                     if (botMessageIndex !== null) this.messages.splice(botMessageIndex, 1);
-                    if (this.messages.at(-1)?.sender === 'user' && this.messages.at(-1)?.message === text) this.messages.pop();
+                    if (!regenerate && this.messages.at(-1)?.sender === 'user' && this.messages.at(-1)?.message === text) this.messages.pop();
                     this.input = text;
                     setTimeout(() => this.sendMessage(), 0);
                     return;
@@ -417,14 +514,18 @@ function chatbot() {
                     message = 'This chat session could not be opened. Please refresh the page and try again.';
                 } else if (error.message === 'HTTP 429') {
                     message = 'You have reached the chat limit for now. Please try again later.';
+                } else if (error.message.startsWith('AI_ERROR:')) {
+                    message = error.message.slice('AI_ERROR:'.length);
                 }
                 if (botMessageIndex !== null) {
                     this.messages[botMessageIndex].message = message;
                 } else {
                     this.messages.push({ sender: 'bot', message });
                 }
+                this.loadConversations();
             } finally {
                 clearTimeout(timeout);
+                this.activeRequest = null;
                 this.typing = false;
                 this.$nextTick(() => this.scrollToBottom());
             }
@@ -448,6 +549,87 @@ function chatbot() {
             } catch {
                 // Keep the local history when the server could not clear it.
             }
+        },
+
+        stopGeneration() {
+            this.userStopped = true;
+            this.activeRequest?.abort();
+        },
+
+        newChat() {
+            if (this.typing) this.stopGeneration();
+            this.sessionId = this.createSessionId();
+            this.persistSessionId();
+            this.messages = [];
+            this.historyLoaded = true;
+            this.historyError = '';
+            this.showConversations = false;
+            this.$nextTick(() => this.scrollToBottom());
+        },
+
+        async loadConversations() {
+            if (!this.authenticated || this.conversationsLoading) return;
+            this.conversationsLoading = true;
+            try {
+                const response = await fetch(this.endpoints.conversations, { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('Could not load chat history.');
+                this.conversations = await response.json();
+            } catch {
+                this.historyError = 'Saved chats could not be loaded right now.';
+            } finally {
+                this.conversationsLoading = false;
+            }
+        },
+
+        async selectConversation(id) {
+            if (this.typing || id === this.sessionId) {
+                this.showConversations = false;
+                return;
+            }
+            this.sessionId = id;
+            this.persistSessionId();
+            this.messages = [];
+            this.historyLoaded = false;
+            this.showConversations = false;
+            await this.loadHistory();
+        },
+
+        async renameConversation(conversation) {
+            const title = (window.prompt('Rename this chat', conversation.title) || '').trim().slice(0, 80);
+            if (!title || title === conversation.title) return;
+            const response = await fetch(this.endpoints.rename + '/' + encodeURIComponent(conversation.session_id), {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                body: JSON.stringify({ title }),
+            });
+            if (response.ok) {
+                conversation.title = title.slice(0, 80);
+            } else {
+                this.historyError = 'This chat could not be renamed. Please try again.';
+            }
+        },
+
+        async deleteConversation(conversation) {
+            if (!window.confirm('Delete this conversation permanently?')) return;
+            const response = await fetch(this.endpoints.delete + '/' + encodeURIComponent(conversation.session_id), {
+                method: 'DELETE',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            });
+            if (!response.ok) {
+                this.historyError = 'This chat could not be deleted. Please try again.';
+                return;
+            }
+            this.conversations = this.conversations.filter((item) => item.session_id !== conversation.session_id);
+            if (conversation.session_id === this.sessionId) this.newChat();
+        },
+
+        async copyMessage(message) {
+            try { await navigator.clipboard.writeText(message.message); } catch { this.historyError = 'Clipboard access is unavailable.'; }
+        },
+
+        regenerateLast() {
+            const last = [...this.messages].reverse().find((message) => message.sender === 'user');
+            if (last && !this.typing) this.sendMessage(true, last.message);
         },
 
         async rateMessage(message, score) {
@@ -486,7 +668,11 @@ function renderChatMarkdown(value) {
         }
     };
 
-    const html = escapeHtml(value || '')
+    const codeBlocks = [];
+    let html = escapeHtml(value || '').replace(/```([a-z0-9_-]*)\n?([\s\S]*?)```/gi, (match, language, code) => {
+        const index = codeBlocks.push(`<pre class="fh-chat-code"><code${language ? ` data-language="${escapeHtml(language)}"` : ''}>${code.replace(/\n$/, '')}</code></pre>`) - 1;
+        return `\u0000CODE${index}\u0000`;
+    })
         .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, rawHref) => {
             const href = safeHref(rawHref);
             if (!href) return label;
@@ -500,10 +686,19 @@ function renderChatMarkdown(value) {
         }))
         .join('');
 
+    html = html.replace(/(?:^|\n)((?:[-*] .+(?:\n|$))+)/g, (match, list) => {
+        const items = list.trim().split('\n').map((line) => `<li>${line.replace(/^[-*] /, '')}</li>`).join('');
+        return `<ul class="fh-chat-list">${items}</ul>`;
+    }).replace(/(?:^|\n)((?:\d+\. .+(?:\n|$))+)/g, (match, list) => {
+        const items = list.trim().split('\n').map((line) => `<li>${line.replace(/^\d+\. /, '')}</li>`).join('');
+        return `<ol class="fh-chat-list">${items}</ol>`;
+    });
+
     return html
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\n/g, '<br>');
+        .replace(/\n/g, '<br>')
+        .replace(/\u0000CODE(\d+)\u0000/g, (match, index) => codeBlocks[Number(index)] || '');
 }
 </script>
 @endpush

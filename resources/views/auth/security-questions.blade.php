@@ -38,7 +38,7 @@
         <section class="fh-recovery-card" aria-labelledby="recovery-heading">
             <p class="fh-recovery-step">Identity check · Step 1 of 2</p>
             <h1 class="fh-auth-heading" id="recovery-heading">Verify your identity</h1>
-            <p class="fh-auth-subheading">Answer the two recovery questions you chose when creating your account.</p>
+            <p class="fh-auth-subheading">Answer the two recovery questions saved on your account to continue with {{ $purpose === 'email' ? 'email recovery' : ($purpose === 'phone' ? 'mobile number recovery' : 'password recovery') }}.</p>
             <div class="fh-recovery-meta" aria-label="Account being verified"><span aria-hidden="true">◆</span><span>{{ $accountHint }}</span></div>
 
             @if($errors->has('answer_1') || $errors->has('answer_2'))

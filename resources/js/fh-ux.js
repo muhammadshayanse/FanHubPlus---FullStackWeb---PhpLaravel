@@ -174,6 +174,7 @@ const FhConfirm = (function () {
      */
     function show(opts) {
         return new Promise(function (resolve) {
+            const returnFocus = document.activeElement;
             const type        = opts.type || 'danger';
             const confirmText = opts.confirmText || 'Confirm';
             const cancelText  = opts.cancelText  || 'Cancel';
@@ -204,9 +205,15 @@ const FhConfirm = (function () {
             const cancelBtn  = backdrop.querySelector('[data-action="cancel"]');
             confirmBtn.focus();
 
+            let isClosing = false;
             function close(result) {
+                if (isClosing) return;
+                isClosing = true;
                 backdrop.style.animation = 'fh-confirm-bg-in .2s ease reverse both';
-                setTimeout(function () { backdrop.remove(); }, 200);
+                setTimeout(function () {
+                    backdrop.remove();
+                    if (returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
+                }, 200);
                 resolve(result);
             }
 
@@ -301,6 +308,8 @@ const FhTheme = (function () {
    ═══════════════════════════════════════════════════════════════════════════ */
 const FhKeyboard = (function () {
     let modal = null;
+    let modalReturnFocus = null;
+    let modalClosing = false;
     let gPressed = false;
     let gTimer   = null;
 
@@ -370,7 +379,8 @@ const FhKeyboard = (function () {
     }
 
     function openModal() {
-        if (modal) return;
+        if (modal || modalClosing) return;
+        modalReturnFocus = document.activeElement;
         modal = buildModal();
         document.body.appendChild(modal);
         modal.querySelector('#fhKbdClose').focus();
@@ -381,8 +391,17 @@ const FhKeyboard = (function () {
 
     function closeModal() {
         if (!modal) return;
-        modal.remove();
+        const closing = modal;
+        const returnFocus = modalReturnFocus;
         modal = null;
+        modalClosing = true;
+        closing.style.animation = 'fh-confirm-bg-in .2s ease reverse both';
+        setTimeout(function () {
+            closing.remove();
+            modalClosing = false;
+            if (returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
+            modalReturnFocus = null;
+        }, 200);
     }
 
     function isTyping() {
@@ -398,8 +417,19 @@ const FhKeyboard = (function () {
 
     function init() {
         document.addEventListener('keydown', function (e) {
-            // Always close modal on Escape
-            if (e.key === 'Escape') { closeModal(); return; }
+            if (modal && e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+            if (modal && e.key === 'Tab') {
+                const items = [...modal.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+                    .filter(el => el.getClientRects().length > 0);
+                if (!items.length) { e.preventDefault(); return; }
+                const index = items.indexOf(document.activeElement);
+                const next = e.shiftKey
+                    ? (index <= 0 ? items.length - 1 : index - 1)
+                    : (index === items.length - 1 ? 0 : index + 1);
+                e.preventDefault();
+                items[next].focus();
+                return;
+            }
 
             // Don't fire shortcuts when typing in inputs
             if (isTyping()) return;

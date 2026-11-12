@@ -6,7 +6,7 @@
         @endif
     @endpush
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="fh-event-detail-page max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
         {{-- Breadcrumb --}}
         <x-breadcrumb :crumbs="[
@@ -19,7 +19,7 @@
         @endif
 
         {{-- Cover image --}}
-        <div class="aspect-video w-full rounded-xl overflow-hidden bg-gray-800 border border-gray-700 mb-8">
+        <div class="fh-event-detail-cover aspect-video w-full rounded-xl overflow-hidden bg-gray-800 border border-gray-700 mb-8">
             @if ($event->cover_image)
                 <x-media-image :src="$event->coverImageUrl()" :title="$event->title" :category="$event->category?->name ?? 'Events'" kind="event" :record-key="$event->id" :alt="$event->title" class="w-full h-full object-cover" />
             @else

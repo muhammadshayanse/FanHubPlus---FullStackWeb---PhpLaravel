@@ -19,11 +19,11 @@ class CategoryController extends Controller
             ->whereIn('slug', $slugs)
             ->with(['contents' => fn ($query) => $query
                 ->where('status', 'published')
-                ->whereNotIn('type', ['music', 'podcast'])
+                ->excludeAudioContent()
                 ->with('category')
                 ->orderByDesc('views_count')
                 ->limit(1)])
-            ->withCount(['contents' => fn ($query) => $query->where('status', 'published')->whereNotIn('type', ['music', 'podcast'])])
+            ->withCount(['contents' => fn ($query) => $query->where('status', 'published')->excludeAudioContent()])
             ->get()
             ->sortBy(fn (Category $category) => array_search($category->slug, $slugs, true))
             ->values();
@@ -34,7 +34,7 @@ class CategoryController extends Controller
     public function show(Category $category): View
     {
         abort_unless($category->status === 'active', 404);
-        $contents = $category->contents()->where('status', 'published')->whereNotIn('type', ['music', 'podcast'])->with(['category', 'user'])->latest()->paginate(24);
+        $contents = $category->contents()->where('status', 'published')->excludeAudioContent()->with(['category', 'user'])->latest()->paginate(24);
         return view('categories.show', compact('category', 'contents'));
     }
 }

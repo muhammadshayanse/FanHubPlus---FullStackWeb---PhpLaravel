@@ -19,9 +19,9 @@
                 @method('PATCH')
 
                 <div class="fh-admin-profile-avatar-row">
-                    <button type="button" class="fh-admin-profile-avatar-preview" data-avatar-lightbox-trigger data-avatar-target="#avatarPreview" aria-label="Preview profile photo">
+                    <button type="button" class="fh-admin-profile-avatar-preview fh-admin-avatar-corner-hover fh-admin-avatar-hover-zoom" data-avatar-lightbox-trigger data-avatar-target="#avatarPreview" aria-label="Preview profile photo" title="Preview profile photo">
                         <img id="avatarPreview" src="{{ $user->avatarUrl() }}" data-original-src="{{ $user->avatarUrl() }}" data-saved-src="{{ $user->avatarUrl() }}" data-fallback-src="{{ $user->defaultAvatarUrl() }}" alt="Profile photo preview" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc">
-                        <span class="fh-admin-profile-avatar-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
+                        <span class="fh-admin-profile-avatar-overlay fh-avatar-hover-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9 4 4m11 5 5-5M9 15l-5 5m11-5 5 5"/></svg></span>
                     </button>
                     <div class="fh-admin-profile-avatar-actions">
                         <p class="fh-admin-profile-avatar-label">Profile picture</p>

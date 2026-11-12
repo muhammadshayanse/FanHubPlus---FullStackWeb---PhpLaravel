@@ -51,7 +51,7 @@ class HomeController extends Controller
     {
         return Content::with(['category', 'user'])
             ->where('status', 'published')
-            ->whereNotIn('type', ['music', 'podcast'])
+            ->excludeAudioContent()
             ->orderByDesc('is_featured')
             ->orderByDesc('views_count')
             ->first();
@@ -61,7 +61,7 @@ class HomeController extends Controller
     {
         $contents = Content::with('category')
             ->where('status', 'published')
-            ->whereNotIn('type', ['music', 'podcast'])
+            ->excludeAudioContent()
             ->orderByDesc('is_featured')
             ->orderByDesc('created_at')
             ->limit(36)->get();
@@ -73,7 +73,7 @@ class HomeController extends Controller
     {
         $contents = Content::with('category')
             ->where('status', 'published')
-            ->whereNotIn('type', ['music', 'podcast'])
+            ->excludeAudioContent()
             ->orderByDesc('views_count')
             ->limit(36)->get();
 
@@ -87,7 +87,7 @@ class HomeController extends Controller
     {
         $contents = Content::with('category')
             ->where('status', 'published')
-            ->whereNotIn('type', ['music', 'podcast'])
+            ->excludeAudioContent()
             ->where('created_at', '>=', now()->subDays(7))
             ->orderByDesc('created_at')
             ->limit(36)->get();
@@ -101,7 +101,7 @@ class HomeController extends Controller
             ->orderBy('name')->limit(24)
             ->with(['contents' => function ($q) {
                 $q->where('status', 'published')
-                  ->whereNotIn('type', ['music', 'podcast'])
+                  ->excludeAudioContent()
                   ->orderByDesc('is_featured')
                   ->orderByDesc('views_count')
                   ->limit(36);
@@ -162,7 +162,7 @@ class HomeController extends Controller
             ->orderBy('name')->limit(24)
             ->with(['contents' => function ($q) {
                 $q->where('status', 'published')
-                  ->whereNotIn('type', ['music', 'podcast'])
+                  ->excludeAudioContent()
                   ->withAvg('ratings', 'rating')
                   ->orderByDesc('views_count')
                   ->limit(20); // fetch 20, rank in PHP
@@ -230,7 +230,7 @@ class HomeController extends Controller
             // Find similar content: same genre OR same category, excluding the seed itself
             $similar = Content::with('category')
                 ->where('status', 'published')
-                ->whereNotIn('type', ['music', 'podcast'])
+                ->excludeAudioContent()
                 ->where('id', '!=', $seed->id)
                 ->where(function ($q) use ($seed) {
                     $q->where('genre', $seed->genre)

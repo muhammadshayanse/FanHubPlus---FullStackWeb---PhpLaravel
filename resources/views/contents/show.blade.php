@@ -125,7 +125,7 @@
             <h2 class="text-lg font-semibold mb-4 border-b border-gray-800 pb-2">Characters</h2>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 @foreach ($content->characters as $char)
-                <div class="bg-gray-900 rounded-lg p-3 text-center">
+                <div class="fh-char-card bg-gray-900 rounded-lg p-3 text-center">
                     <x-media-image :src="$char->imageUrl()" :title="$char->name" :category="$content->category?->name ?? 'Character'" kind="character" :record-key="$char->id" :alt="$char->name" class="w-16 h-16 rounded-full object-cover mx-auto mb-2" />
                     <p class="text-sm font-semibold leading-tight">{{ $char->name }}</p>
                     @if ($char->alias)
@@ -187,7 +187,7 @@
                     + Add Timeline Event
                 </button>
                 <a href="{{ route('admin.contents.edit', $content) }}"
-                   class="text-sm bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition">
+                   class="text-sm bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg text-white transition">
                     Edit Content
                 </a>
             </div>
@@ -408,7 +408,7 @@
                 <div class="fh-rating-stars" role="radiogroup" aria-label="Rate this content">
                     @for ($i = 1; $i <= 5; $i++)
                     <input class="peer sr-only" type="radio" id="rating-{{ $i }}" name="rating" value="{{ $i }}" required @checked((int) old('rating', $userRating ?? 0) === $i)>
-                    <label for="rating-{{ $i }}" class="cursor-pointer rounded-md text-3xl leading-none text-gray-600 transition hover:scale-110 hover:text-yellow-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet-300" aria-label="Rate {{ $i }} {{ Str::plural('star', $i) }}">&#9733;</label>
+                    <label for="rating-{{ $i }}" class="cursor-pointer rounded-md text-3xl leading-none transition hover:scale-110 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet-300" aria-label="Rate {{ $i }} {{ Str::plural('star', $i) }}">&#9733;</label>
                     @endfor
                 </div>
                 @error('rating')<p class="text-sm text-red-300" role="alert">{{ $message }}</p>@enderror

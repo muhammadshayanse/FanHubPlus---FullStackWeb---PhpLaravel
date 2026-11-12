@@ -20,6 +20,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('auth.partials.styles')
     <style>
+        .fh-auth-google-primary{display:flex;width:100%;min-height:3.15rem;align-items:center;justify-content:center;gap:.7rem;margin-bottom:1rem;border:1px solid rgba(255,255,255,.78);border-radius:.75rem;background:#fff;color:#202124;font-size:.9rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .18s,box-shadow .18s,background .18s}
+        .fh-auth-google-primary:hover{transform:translateY(-1px);background:#f8f9fa;color:#202124;box-shadow:0 12px 28px rgba(0,0,0,.23)}
+        .fh-auth-google-primary:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}
+        .fh-auth-google-primary svg{width:20px;height:20px;flex:none}
+        .fh-auth-google-note{margin:-.2rem 0 1rem;color:#888398;font-size:.74rem;line-height:1.5;text-align:center}
         .fh-register-avatar{display:flex;align-items:center;gap:.9rem;padding:.8rem;border:1px solid rgba(196,181,253,.14);border-radius:1rem;background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(255,255,255,.02));transition:border-color .2s,box-shadow .2s,transform .2s}
         .fh-register-avatar:hover{border-color:rgba(168,85,247,.38);box-shadow:0 8px 24px -16px rgba(139,92,246,.65);transform:translateY(-1px)}
         .fh-register-avatar__preview{width:3.8rem;height:3.8rem;flex:none;border:2px solid rgba(196,181,253,.4);border-radius:50%;object-fit:cover;background:#211936;box-shadow:0 0 0 4px rgba(139,92,246,.1),0 0 22px rgba(139,92,246,.2);transition:box-shadow .2s,transform .2s}
@@ -49,9 +54,20 @@
         }
         .fh-auth-body--register .fh-auth-brand__body{flex:1;display:flex;flex-direction:column;padding:0;justify-content:flex-start}
         .fh-auth-body--register .fh-auth-brand__tagline{margin-bottom:1rem}
+        .fh-auth-body--register .fh-auth-brand__description{margin-bottom:1.25rem;color:#9ca3af;font-size:.875rem;line-height:1.65}
         .fh-auth-body--register .fh-auth-features{gap:.7rem}
         .fh-auth-body--register .fh-register-art{min-height:120px;margin-top:1.1rem}
         .fh-auth-body--register .fh-auth-brand__footer{margin-top:auto;padding-top:1.5rem}
+        [data-theme="light"] .fh-auth-body--register .fh-auth-brand{border-right-color:#e9e5f2;background-color:#fff;background-image:radial-gradient(ellipse at 50% 48%,rgba(139,92,246,.08),transparent 36%),radial-gradient(ellipse at 18% 74%,rgba(236,72,153,.07),transparent 38%),radial-gradient(circle at 50% 48%,transparent 0 92px,rgba(124,58,237,.07) 93px 94px,transparent 95px),radial-gradient(circle at 50% 48%,transparent 0 148px,rgba(124,58,237,.045) 149px 150px,transparent 151px),linear-gradient(145deg,#fff,#f7f4ff 58%,#fdf2f8)}
+        [data-theme="light"] .fh-auth-body--register .fh-auth-brand__tagline{color:#111827}
+        [data-theme="light"] .fh-auth-body--register .fh-auth-brand__description{color:#475569}
+        [data-theme="light"] .fh-auth-body--register .fh-auth-features li{color:#374151}
+        [data-theme="light"] .fh-auth-body--register .fh-auth-feat-icon{border-color:#ddd6fe;background:linear-gradient(145deg,#f5f3ff,#fdf2f8);color:#6d28d9}
+        [data-theme="light"] .fh-auth-body--register .fh-register-art{border-color:#ddd6fe;background:radial-gradient(ellipse at 50% 92%,rgba(139,92,246,.16),transparent 58%),linear-gradient(155deg,#faf9ff,#f3effb 70%)}
+        [data-theme="light"] .fh-auth-body--register .fh-register-art__center{border-color:#ddd6fe;background:linear-gradient(145deg,#fff,#f4efff);box-shadow:0 18px 42px rgba(71,50,110,.14),0 0 26px rgba(139,92,246,.12);color:#7c3aed}
+        [data-theme="light"] .fh-auth-body--register .fh-register-art__eyebrow{color:#6d28d9}
+        [data-theme="light"] .fh-auth-body--register .fh-register-art__note{color:#475569}
+        [data-theme="light"] .fh-auth-google-note{color:#64748b}
         @media(min-width:1076px) and (max-width:1200px){.fh-auth-body--register .fh-auth-brand{padding:2rem 1.5rem;gap:2.5rem}.fh-auth-body--register .fh-auth-brand__tagline{font-size:1.35rem}.fh-auth-body--register .fh-auth-features li{font-size:.82rem}}
         @media(max-width:520px){.fh-register-avatar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.7rem;padding:.7rem}.fh-register-avatar__copy{align-self:center}.fh-register-avatar__control{grid-column:1/-1;width:100%;min-height:2.6rem;white-space:normal;text-align:center}.fh-register-avatar__preview{width:3.5rem;height:3.5rem}}
         @media(max-width:390px){.fh-register-avatar{gap:.65rem;padding:.65rem}.fh-register-avatar__preview{width:3.25rem;height:3.25rem}.fh-register-avatar__control{padding:.45rem .55rem;font-size:.68rem}}
@@ -79,7 +95,7 @@
 
             <div class="fh-auth-brand__body">
                 <p class="fh-auth-brand__tagline">Find your next<br><span>favorite fandom.</span></p>
-                <p class="mb-5 text-sm leading-6 text-gray-400">Join a community built around the stories, worlds, and creativity you love.</p>
+                <p class="fh-auth-brand__description">Join a community built around the stories, worlds, and creativity you love.</p>
                 <ul class="fh-auth-features">
                     <li><span class="fh-auth-feat-icon" aria-hidden="true">✦</span>Discover entertainment across fandoms</li>
                     <li><span class="fh-auth-feat-icon" aria-hidden="true">♡</span>Save and rate the titles you love</li>
@@ -98,6 +114,14 @@
         <section class="fh-auth-form-panel fh-auth-form-panel--register">
             <h1 class="fh-auth-heading" id="register-heading">Create your account</h1>
             <p class="fh-auth-subheading">Welcome to FanHub+. Your next great discovery starts here.</p>
+
+            <p class="fh-auth-error fh-auth-google-error" data-firebase-auth-status role="alert" aria-live="polite" hidden></p>
+            <button type="button" class="fh-auth-social-btn fh-auth-google-primary" data-firebase-google-login="{{ route('login.google') }}" aria-label="Create an account with Google">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                <span data-google-auth-label>Continue with Google</span>
+            </button>
+            <p class="fh-auth-google-note">Create your account instantly with your verified Google profile.</p>
+            <div class="fh-auth-divider">or sign up with email</div>
 
             <form method="POST" action="{{ route('register') }}" id="fh-register-form" enctype="multipart/form-data">
                 @csrf

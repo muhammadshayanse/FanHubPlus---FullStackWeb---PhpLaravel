@@ -60,7 +60,7 @@
                     </form>
                 </details>
             @endif
-            <p class="fh-recovery-footer"><a href="{{ route('login') }}" class="fh-auth-forgot">Back to sign in</a></p>
+            <p class="fh-recovery-footer"><a href="{{ route('email.recovery.form') }}" class="fh-auth-forgot">Forgot email?</a> <span aria-hidden="true">·</span> <a href="{{ route('phone.recovery.form') }}" class="fh-auth-forgot">Forgot mobile?</a> <span aria-hidden="true">·</span> <a href="{{ route('login') }}" class="fh-auth-forgot">Back to sign in</a></p>
         </section>
     </main>
 </body>

@@ -23,6 +23,13 @@ class MediaController extends Controller
             404
         );
 
-        return response()->file($file);
+        $contents = file_get_contents($file);
+        abort_if($contents === false, 404);
+
+        return response($contents, 200, [
+            'Content-Type' => mime_content_type($file) ?: 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
     }
 }

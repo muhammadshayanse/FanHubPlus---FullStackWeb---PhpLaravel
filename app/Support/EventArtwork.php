@@ -36,7 +36,9 @@ class EventArtwork
             .'<rect width="960" height="540" fill="url(#grid'.$id.')"/>'.$scene
             .'<path d="M0 360 260 295 500 365 720 286 960 350V540H0Z" fill="url(#shade'.$id.')"/>'
             .'<path d="M0 80 390 238m-390 88 420-96M960 74 570 260m390 78-410-95" stroke="'.$spark.'" stroke-opacity=".16" stroke-width="3"/>'
-            .'<path d="M54 70h44" stroke="'.$spark.'" stroke-width="4" stroke-linecap="round"/><text x="54" y="101" fill="#f3e8ff" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">FANHUB+  /  LIVE EVENTS</text></svg>';
+            .'<path d="M54 70h44" stroke="'.$spark.'" stroke-width="4" stroke-linecap="round"/><text x="54" y="101" fill="#f3e8ff" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">FANHUB+  /  LIVE EVENTS</text>'
+            .'<text x="54" y="458" fill="#fff" font-family="Arial,sans-serif" font-size="28" font-weight="700">'.self::xml($title).'</text>'
+            .'<text x="54" y="493" fill="#e9d5ff" font-family="Arial,sans-serif" font-size="18">'.self::xml($city).'</text></svg>';
     }
 
     private static function festival(string $hash): string

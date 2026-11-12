@@ -41,4 +41,11 @@ class ContentComment extends Model
     {
         return $this->hasMany(ContentCommentReaction::class, 'comment_id');
     }
+
+    public function staffReactions(): HasMany
+    {
+        return $this->reactions()
+            ->whereIn('reaction', ['like', 'dislike'])
+            ->whereHas('user', fn ($query) => $query->where('is_admin', true));
+    }
 }

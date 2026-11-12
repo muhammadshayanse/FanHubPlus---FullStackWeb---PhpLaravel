@@ -2,7 +2,7 @@
     @push('head')
     @endpush
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="fh-product-page max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
         {{-- Back --}}
         <a href="{{ route('merchandise.index') }}" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white mb-6 transition">
@@ -15,7 +15,7 @@
             {{-- Gallery --}}
             <div x-data="{ active: '{{ $merchandise->imageUrl() }}' }">
                 {{-- Main image --}}
-                <div class="aspect-square rounded-xl overflow-hidden bg-gray-800 border border-gray-700">
+                <div class="fh-product-page__gallery-main aspect-square rounded-xl overflow-hidden bg-gray-800 border border-gray-700">
                     <img :src="active" alt="{{ $merchandise->title }}"
                          x-on:error.once="$el.src='{{ \App\Support\ImageArtwork::fallbackSource($merchandise->title, $merchandise->category?->name ?? 'Merchandise', 'merchandise', $merchandise->id) }}'"
                          class="w-full h-full object-cover">

@@ -14,6 +14,8 @@
              var t = localStorage.getItem('fh-theme') || 'dark';
              document.documentElement.setAttribute('data-theme', t === 'system' ? (window.matchMedia(
                  '(prefers-color-scheme:light)').matches ? 'light' : 'dark') : t);
+             var fs = localStorage.getItem('fh_fontSize') || 'md';
+             document.documentElement.style.fontSize = ({ sm: '14px', md: '16px', lg: '18px' })[fs] || '16px';
          })();
      </script>
      <style>
@@ -515,18 +517,19 @@
          .fh-heading__badge {
              margin-left: auto;
              font-size: .72rem;
-             color: #a5b4fc;
+             color: #6d28d9;
              font-weight: 600;
              padding: .25rem .65rem;
              border-radius: 999px;
-             background: rgba(139, 92, 246, .1);
-             border: 1px solid rgba(139, 92, 246, .25);
+             background: rgba(139, 92, 246, .16);
+             border: 1px solid rgba(109, 40, 217, .38);
              transition: all .2s;
              text-decoration: none
          }
 
          .fh-heading__badge:hover {
-             background: rgba(139, 92, 246, .2);
+             background: rgba(109, 40, 217, .88);
+             border-color: #6d28d9;
              color: #fff
          }
 
@@ -1510,8 +1513,33 @@
              isolation: isolate;
              overflow: hidden;
              margin: 0 auto;
-             padding: 5rem 1rem .8rem;
+             padding: clamp(3.8rem, 5.2vw, 5.4rem) 1rem 1.1rem;
              position: relative
+         }
+
+         .arc-slider__backdrop {
+             display: none;
+             position: absolute;
+             z-index: -2;
+             inset: 0;
+             width: 100%;
+             height: 100%;
+             object-fit: cover;
+             opacity: .15;
+             filter: blur(30px) saturate(1.3);
+             transform: scale(1.08);
+             mask-image: linear-gradient(180deg, #000 0%, transparent 94%);
+             pointer-events: none
+         }
+
+         .arc-slider::after {
+             display: none;
+             content: "";
+             position: absolute;
+             z-index: -1;
+             inset: 0;
+             background: linear-gradient(180deg, rgba(9, 8, 18, .08), rgba(9, 8, 18, .82) 90%);
+             pointer-events: none
          }
 
          .arc-slider::before {
@@ -1528,6 +1556,10 @@
              pointer-events: none;
              transform: translate3d(-50%, -50%, 0);
              animation: spotlight-glow 11s ease-in-out infinite alternate
+         }
+
+         [data-theme="light"] .arc-slider::before {
+             display: none
          }
 
          .arc-slider__intro {
@@ -1559,6 +1591,40 @@
              font-size: clamp(.8rem, 1.1vw, .92rem);
              line-height: 1.5
          }
+
+         .arc-slider__intro-actions {
+             display: none;
+             flex-wrap: wrap;
+             gap: .65rem;
+             margin-top: 1.15rem
+         }
+
+         .arc-slider__cta {
+             min-height: 42px;
+             display: inline-flex;
+             align-items: center;
+             justify-content: center;
+             gap: .5rem;
+             padding: .65rem 1rem;
+             border: 1px solid rgba(196, 181, 253, .25);
+             border-radius: .8rem;
+             background: linear-gradient(135deg, #7c3aed, #9333ea 60%, #a855f7);
+             color: #fff;
+             font-size: .84rem;
+             font-weight: 750;
+             text-decoration: none;
+             box-shadow: 0 10px 28px -14px rgba(139, 92, 246, .85);
+             transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease
+         }
+
+         .arc-slider__cta:hover {
+             transform: translateY(-2px);
+             border-color: rgba(233, 213, 255, .6);
+             box-shadow: 0 14px 32px -14px rgba(168, 85, 247, .9)
+         }
+
+         .arc-slider__cta--quiet { background: rgba(255, 255, 255, .055); backdrop-filter: blur(12px); }
+         .arc-slider__cta:focus-visible { outline: 2px solid #e9d5ff; outline-offset: 3px; }
 
          .arc-slider__viewport {
              height: clamp(320px, 31vw, 460px);
@@ -1604,7 +1670,7 @@
              position: absolute;
              top: 50%;
              left: 50%;
-             width: clamp(260px, 38vw, 500px);
+             width: clamp(280px, 40vw, 660px);
              aspect-ratio: 16/10;
              overflow: hidden;
              border: 1px solid rgba(255, 255, 255, .12);
@@ -1655,7 +1721,7 @@
          .arc-slider__card.pos-0 {
              opacity: 1;
              z-index: 5;
-             transform: translate3d(-50%, -50%, 0) scale(1.035);
+             transform: translate3d(-50%, -50%, 0) scale(1.045);
              filter: brightness(1.04) saturate(1.04);
              border-color: rgba(196, 181, 253, .52);
              box-shadow: 0 38px 90px -30px rgba(124, 58, 237, .66), 0 0 36px -20px rgba(236, 72, 153, .52), inset 0 1px 0 rgba(255, 255, 255, .2)
@@ -1693,7 +1759,7 @@
          }
 
          .arc-slider__card.pos-0:hover {
-             transform: translate3d(-50%, -50%, 0) translateY(-4px) scale(1.05)
+             transform: translate3d(-50%, -50%, 0) translateY(-4px) scale(1.06)
          }
 
          .arc-slider__card:hover img {
@@ -2053,13 +2119,41 @@
              }
 
              .fh-home-page .arc-slider__card {
-                 width: clamp(500px, 31vw, 620px);
+                 width: clamp(540px, 40vw, 660px);
              }
 
              .fh-home-page .marquee-hero__slide {
                  width: clamp(280px, 17vw, 360px);
              }
          }
+
+         /* Refined homepage content and editorial card interaction. */
+         .fh-home-page .fh-card,
+         .fh-home-page .fh-feature {
+             border-radius: 1.1rem;
+             border-color: rgba(196,181,253,.14);
+             box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.035);
+             transition: transform .34s cubic-bezier(.2,.7,.2,1), box-shadow .34s ease, border-color .34s ease;
+         }
+         .fh-home-page .fh-card:hover,
+         .fh-home-page .fh-feature:hover,
+         .fh-home-page .fh-card:focus-visible,
+         .fh-home-page .fh-feature:focus-visible {
+             transform: translateY(-5px);
+             border-color: rgba(192,132,252,.62);
+             box-shadow: 0 22px 48px -18px rgba(0,0,0,.68), 0 0 30px -14px rgba(168,85,247,.72);
+             outline: none;
+         }
+         .fh-home-page .fh-card__media img,
+         .fh-home-page .fh-feature__media img {
+             transition: transform .62s cubic-bezier(.2,.7,.2,1), filter .45s ease;
+         }
+         .fh-home-page .fh-card:hover .fh-card__media img,
+         .fh-home-page .fh-feature:hover .fh-feature__media img { transform: scale(1.07); filter: brightness(1.04) saturate(1.1); }
+         .fh-home-page .fh-card__title,
+         .fh-home-page .fh-feature__title { font-weight: 700; letter-spacing: -.012em; }
+         .fh-home-page .fh-feature__body { min-height: 7.5rem; display: flex; flex-direction: column; }
+         .fh-home-page .fh-feature__date { margin-top: auto; padding-top: .45rem; }
 
          @media(prefers-reduced-motion:reduce) {
 
@@ -2071,11 +2165,19 @@
              }
 
              .arc-slider__card img,
+             .fh-card,
+             .fh-card__media img,
+             .fh-feature,
+             .fh-feature__media img,
              .arc-slider__meta,
              .arc-slider__nav button,
              .arc-slider__dots button::before {
                  transition-duration: .01ms !important
              }
+
+             .arc-slider__cta:hover { transform: none !important; }
+             .fh-home-page .fh-card:hover,
+             .fh-home-page .fh-feature:hover { transform: none !important; }
          }
      </style>
  </head>
@@ -2202,10 +2304,15 @@
          @endphp
          <section class="arc-slider max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8" data-arc-carousel role="region"
              aria-label="Fan favorites" aria-roledescription="carousel">
+             <img class="arc-slider__backdrop" src="{{ $spotlightItems->get($midSpotlight)->smart_backdrop }}" alt="" aria-hidden="true" loading="eager">
              <div class="arc-slider__intro">
                  <span class="arc-slider__eyebrow">Around the fandom</span>
                  <h2 class="fh-heading">FanHub+ Spotlight</h2>
                  <p class="arc-slider__intro-copy">Jump from a new trailer to a fan page, review, or event.</p>
+                 <div class="arc-slider__intro-actions">
+                     <a class="arc-slider__cta" href="{{ route('explore') }}">Explore fandom <span aria-hidden="true">→</span></a>
+                     <a class="arc-slider__cta arc-slider__cta--quiet" href="{{ route('events.index') }}">Discover events</a>
+                 </div>
              </div>
 
              <div class="arc-slider__viewport">
@@ -2256,7 +2363,7 @@
                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                          </svg>
                      </button>
-                     <button type="button" data-arc-toggle aria-pressed="true" aria-label="Pause spotlight autoplay">
+                     <button type="button" data-arc-toggle aria-pressed="false" aria-label="Pause spotlight autoplay">
                          <span data-arc-toggle-label>Pause</span>
                      </button>
                  </div>
@@ -2879,13 +2986,15 @@
              const toggleBtn = carousel.querySelector('[data-arc-toggle]');
              const toggleLabel = toggleBtn?.querySelector('[data-arc-toggle-label]');
              const dotsWrap = carousel.querySelector('[data-arc-dots]');
-             const autoplayDelay = 2500;
+             const autoplayDelay = 2000;
 
              let active = cards.findIndex(c => /\bpos-0\b/.test(c.className));
              if (active === -1) active = 0;
              let timer = null;
              let paused = false;
              let inView = true;
+             let touchStartX = null;
+             let suppressSwipeClick = false;
 
              function updateToggle() {
                  toggleBtn?.setAttribute('aria-pressed', paused ? 'true' : 'false');
@@ -2949,6 +3058,26 @@
 
              prevBtn?.addEventListener('click', prev);
              nextBtn?.addEventListener('click', next);
+             stage.addEventListener('pointerdown', event => {
+                 if (event.pointerType !== 'touch') return;
+                 touchStartX = event.clientX;
+             }, { passive: true });
+             stage.addEventListener('pointerup', event => {
+                 if (event.pointerType !== 'touch' || touchStartX === null) return;
+                 const distance = event.clientX - touchStartX;
+                 touchStartX = null;
+                 if (Math.abs(distance) < 42) return;
+                 suppressSwipeClick = true;
+                 distance < 0 ? next() : prev();
+                 window.setTimeout(() => { suppressSwipeClick = false; }, 0);
+             }, { passive: true });
+             stage.addEventListener('pointercancel', () => { touchStartX = null; }, { passive: true });
+             stage.addEventListener('click', event => {
+                 if (!suppressSwipeClick) return;
+                 event.preventDefault();
+                 event.stopImmediatePropagation();
+                 suppressSwipeClick = false;
+             }, true);
              // Keep the spotlight moving while the pointer is over the cards.
              // Hovering used to cancel its only timer, making it look frozen.
              carousel.addEventListener('focusin', stopAutoplay);

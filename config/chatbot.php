@@ -8,5 +8,5 @@ return [
         'gemini' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
         'anthropic' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-6'),
     ],
-    'timeout' => (int) env('CHATBOT_TIMEOUT', 20),
+    'timeout' => (int) env('CHATBOT_TIMEOUT', 45),
 ];

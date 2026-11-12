@@ -100,7 +100,7 @@ class MediaImageServiceTest extends TestCase
         Http::assertSent(fn (Request $r) => str_contains($r->url(), '/search/tv') && (string) $r['first_air_date_year'] === '2008');
     }
 
-    public function test_a_title_with_no_api_result_falls_back_to_generated_svg_artwork(): void
+    public function test_a_title_with_no_api_result_falls_back_to_local_category_artwork(): void
     {
         Http::fake([
             'api.jikan.moe/*' => Http::response(['data' => []]),
@@ -109,10 +109,10 @@ class MediaImageServiceTest extends TestCase
 
         $url = ImageArtwork::source(null, 'Zzzqq Not A Real Franchise', 'Anime', 'content', 5);
 
-        $this->assertStringStartsWith('data:image/svg+xml;base64,', $url);
+        $this->assertSame(ImageArtwork::fallbackSource('Zzzqq Not A Real Franchise', 'Anime', 'content', 5), $url);
     }
 
-    public function test_api_failures_never_break_rendering_and_still_fall_back_to_svg(): void
+    public function test_api_failures_never_break_rendering_and_use_local_category_artwork(): void
     {
         foreach ([500, 401, 429] as $status) {
             Cache::flush();
@@ -120,7 +120,7 @@ class MediaImageServiceTest extends TestCase
 
             $url = ImageArtwork::source(null, 'Cowboy Bebop', 'Anime', 'content', 6);
 
-            $this->assertStringStartsWith('data:image/svg+xml;base64,', $url, "status {$status} should fall back");
+            $this->assertSame(ImageArtwork::fallbackSource('Cowboy Bebop', 'Anime', 'content', 6), $url, "status {$status} should use local fallback");
         }
     }
 
@@ -130,7 +130,7 @@ class MediaImageServiceTest extends TestCase
 
         $url = ImageArtwork::source(null, 'Planetes', 'Anime', 'content', 7);
 
-        $this->assertStringStartsWith('data:image/svg+xml;base64,', $url);
+        $this->assertSame(ImageArtwork::fallbackSource('Planetes', 'Anime', 'content', 7), $url);
     }
 
     public function test_game_title_resolves_a_steam_store_image(): void
@@ -193,7 +193,7 @@ class MediaImageServiceTest extends TestCase
             : Http::response(['data' => []]));
 
         $this->assertStringContainsString(
-            'catalog-artwork/content/1-frieren.svg',
+            ImageArtwork::fallbackSource('No Such Anime Anywhere', 'Anime', 'content', 13),
             ImageArtwork::source('catalog-artwork/content/1-frieren.svg', 'No Such Anime Anywhere', 'Anime', 'content', 13)
         );
 
@@ -226,7 +226,7 @@ class MediaImageServiceTest extends TestCase
 
         $url = ImageArtwork::source(null, 'Arrival', 'Movies', 'content', 16, 2016, 'movie');
 
-        $this->assertStringStartsWith('data:image/svg+xml;base64,', $url);
+        $this->assertSame(ImageArtwork::fallbackSource('Arrival', 'Movies', 'content', 16), $url);
         Http::assertNothingSent();
     }
 
@@ -235,7 +235,7 @@ class MediaImageServiceTest extends TestCase
         config(['services.media_lookup.enabled' => false]);
         Http::fake();
 
-        $this->assertStringStartsWith('data:image/svg+xml;base64,', ImageArtwork::source(null, 'Frieren', 'Anime', 'content', 17));
+        $this->assertSame(ImageArtwork::fallbackSource('Frieren', 'Anime', 'content', 17), ImageArtwork::source(null, 'Frieren', 'Anime', 'content', 17));
         Http::assertNothingSent();
     }
 
@@ -247,7 +247,7 @@ class MediaImageServiceTest extends TestCase
 
         $url = ImageArtwork::source(null, 'Frieren', 'Anime', 'content', 18, 2023, 'anime');
 
-        $this->assertStringStartsWith('data:image/svg+xml;base64,', $url);
+        $this->assertSame(ImageArtwork::fallbackSource('Frieren', 'Anime', 'content', 18), $url);
     }
 
     public function test_a_real_card_renders_the_poster_and_never_leaks_the_token(): void

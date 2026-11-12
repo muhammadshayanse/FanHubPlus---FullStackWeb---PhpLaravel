@@ -388,6 +388,8 @@ body.fh-auth-body {
     position: relative;
     overflow: hidden;
 }
+.fh-auth-submit--login { margin-bottom: clamp(.65rem,1.5vh,.9rem); }
+@media (max-height: 680px) { .fh-auth-submit--login { margin-bottom: .55rem; } }
 .fh-auth-submit:hover {
     transform: translateY(-2px);
     box-shadow: 0 16px 36px -10px rgba(139,92,246,1);
@@ -437,6 +439,9 @@ body.fh-auth-body {
     gap: .75rem;
     margin-bottom: 1.5rem;
 }
+.fh-auth-socials--single { grid-template-columns: 1fr; }
+.fh-auth-google-error[hidden] { display: none; }
+.fh-auth-google-error:not([hidden]) { margin: 0 0 1rem; }
 .fh-auth-social-btn {
     display: inline-flex;
     align-items: center;
@@ -459,6 +464,7 @@ body.fh-auth-body {
     background: rgba(255,255,255,.07);
     color: #fff;
 }
+.fh-auth-social-btn:disabled { opacity: .65; cursor: wait; }
 .fh-auth-social-btn svg {
     width: 18px; height: 18px;
     flex-shrink: 0;

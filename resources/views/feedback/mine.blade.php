@@ -1,5 +1,5 @@
 <x-app-layout>
-    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <section class="fh-support-inbox mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <header class="mb-6">
             <p class="text-xs font-semibold uppercase tracking-[.18em] text-violet-300">Your account</p>
             <h1 class="mt-1 text-3xl font-bold text-white">My support requests</h1>

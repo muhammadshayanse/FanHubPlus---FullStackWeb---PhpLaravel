@@ -186,7 +186,7 @@ class NotificationController extends Controller
     private function requestedKind(Request $request): ?string
     {
         $kind = $request->query('kind');
-        abort_if($kind !== null && ! in_array($kind, ['comment', 'feedback'], true), 404);
+        abort_if($kind !== null && ! in_array($kind, ['comment', 'feedback', 'rating'], true), 404);
 
         return $kind;
     }

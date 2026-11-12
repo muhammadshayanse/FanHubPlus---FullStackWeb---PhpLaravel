@@ -49,7 +49,7 @@ class DashboardController extends Controller
         }
 
         // 2. Content by category
-        $contentByCategory = Category::withCount('contents')->having('contents_count', '>', 0)->orderByDesc('contents_count')->get()
+        $contentByCategory = Category::withCount('contents')->whereHas('contents')->orderByDesc('contents_count')->get()
             ->map(fn($c) => ['label' => $c->name, 'value' => $c->contents_count]);
         $uncategorizedCount = Content::whereNull('category_id')->count();
         if ($uncategorizedCount > 0) {

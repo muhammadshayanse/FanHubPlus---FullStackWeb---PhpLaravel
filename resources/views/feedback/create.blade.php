@@ -25,6 +25,8 @@
         .fh-contact__hint{color:#777487;font-size:.74rem;line-height:1.5}
         .fh-contact__submit{display:inline-flex;min-height:48px;align-items:center;justify-content:center;gap:.55rem;width:fit-content;padding:.75rem 1.15rem;border:1px solid rgba(196,181,253,.2);border-radius:.8rem;background:linear-gradient(110deg,#7c3aed,#9333ea 58%,#c026d3);color:#fff;font-size:.9rem;font-weight:700;box-shadow:0 12px 28px -14px rgba(139,92,246,.9);cursor:pointer;transition:transform .2s,filter .2s,box-shadow .2s}
         .fh-contact__submit:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 16px 32px -14px rgba(139,92,246,.8)}
+        [data-theme="light"] .fh-contact__submit{border-color:#6d28d9;background:linear-gradient(110deg,#6d28d9,#7e22ce 58%,#a21caf);color:#fff;box-shadow:0 10px 24px -14px rgba(109,40,217,.55)}
+        [data-theme="light"] .fh-contact__submit:hover{filter:brightness(1.06);box-shadow:0 14px 28px -14px rgba(109,40,217,.5)}
         .fh-contact__submit:focus-visible,.fh-contact a:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
         .fh-contact__submit:disabled{cursor:wait;opacity:.72;transform:none}
         .fh-contact__side{display:grid;gap:1rem}

@@ -53,7 +53,14 @@
             <article class="group relative rounded-2xl border border-gray-800 bg-gray-900/90 transition duration-200 hover:-translate-y-0.5 hover:border-violet-400/35 hover:bg-gray-900 hover:shadow-xl hover:shadow-violet-950/15 {{ $item->status === 'new' ? 'ring-1 ring-inset ring-violet-500/10' : '' }}">
                 <a href="{{ route('admin.feedback.show', ['feedback' => $item, 'channel' => $channel]) }}" class="absolute inset-0 z-[15] rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400" aria-label="Open message from {{ $senderName }}: {{ $item->subject }}"></a>
                 <div class="relative flex items-start gap-4 p-4 sm:p-5">
-                    <img src="{{ $avatar }}" data-fallback-avatar="{{ asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src=this.dataset.fallbackAvatar" alt="Profile photo for {{ $senderName }}" loading="lazy" class="h-12 w-12 shrink-0 rounded-full border border-violet-400/30 bg-gray-800 object-cover shadow-md shadow-violet-950/20 sm:h-14 sm:w-14">
+                    @if (! $submitterUnavailable && $item->user)
+                        <button type="button" data-avatar-lightbox-trigger data-avatar-src="{{ $avatar }}" data-avatar-alt="{{ $senderName }} profile photo" aria-label="Preview {{ $senderName }}'s profile photo" title="Preview profile photo" class="fh-avatar-hoverable relative z-20 block h-12 w-12 shrink-0 overflow-hidden rounded-full border border-violet-400/30 bg-gray-800 p-0 shadow-md shadow-violet-950/20 sm:h-14 sm:w-14">
+                            <img src="{{ $avatar }}" data-fallback-avatar="{{ asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src=this.dataset.fallbackAvatar" alt="" loading="lazy" class="h-full w-full rounded-full object-cover">
+                            <span class="fh-avatar-hover-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
+                        </button>
+                    @else
+                        <img src="{{ $avatar }}" data-fallback-avatar="{{ asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src=this.dataset.fallbackAvatar" alt="Profile photo for {{ $senderName }}" loading="lazy" class="h-12 w-12 shrink-0 rounded-full border border-violet-400/30 bg-gray-800 object-cover shadow-md shadow-violet-950/20 sm:h-14 sm:w-14">
+                    @endif
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <h2 @class(['max-w-full truncate font-semibold text-white' => ! $submitterUnavailable, 'max-w-full truncate font-semibold text-rose-300' => $submitterUnavailable])>{{ $senderName }}</h2>

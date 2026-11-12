@@ -28,7 +28,7 @@ class AvatarStorage
             File::makeDirectory($directory, 0755, true, true);
         }
 
-        $filename = Str::uuid().'.'.$extension;
+        $filename = 'upload-'.Str::uuid().'.'.$extension;
         $file->move($directory, $filename);
 
         return is_file($directory.DIRECTORY_SEPARATOR.$filename)

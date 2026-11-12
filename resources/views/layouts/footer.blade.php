@@ -1,15 +1,16 @@
 <style>
-    .fh-premium-footer{position:relative;isolation:isolate;overflow:hidden;margin-top:3rem;border-top:1px solid rgba(167,139,250,.24);background:radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.18),transparent 42%),radial-gradient(ellipse at 88% 100%,rgba(219,39,119,.08),transparent 38%),linear-gradient(180deg,#0b0a13,#0e0d18);color:#9ca3af}
+    .fh-premium-footer{position:relative;isolation:isolate;overflow:hidden;margin-top:3rem;border-top:1px solid rgba(167,139,250,.24);background:radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.18),transparent 42%),radial-gradient(ellipse at 88% 100%,rgba(219,39,119,.08),transparent 38%),linear-gradient(180deg,#0b0a13,#0e0d18);color:#9ca3af;font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif}
+    .fh-premium-footer,.fh-premium-footer *{font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif!important}
     .fh-premium-footer::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(139,92,246,.8),rgba(236,72,153,.65),transparent)}
     .fh-premium-footer__inner{max-width:1320px;margin:auto;padding:3.25rem 1.5rem 1.25rem}
     .fh-footer-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem 1.5rem;margin:0 0 2.5rem;padding:1.25rem 1.4rem;border:1px solid rgba(167,139,250,.2);border-radius:1rem;background:linear-gradient(115deg,rgba(139,92,246,.12),rgba(255,255,255,.025) 60%)}
-    .fh-footer-search__intro{min-width:0}.fh-footer-search__intro strong{display:block;color:#f9fafb;font-size:1rem;font-weight:700}.fh-footer-search__intro span{display:block;margin-top:.25rem;color:#9ca3af;font-size:.8rem}
-    .fh-footer-search__controls{display:grid;grid-template-columns:minmax(0,1fr) auto;width:min(100%,30rem);min-width:0;height:46px;overflow:hidden;border:1px solid rgba(167,139,250,.34);border-radius:.75rem;background:#090a12;transition:border-color .2s,box-shadow .2s}
+    .fh-footer-search__intro{min-width:0}.fh-footer-search__intro strong{display:block;color:#f9fafb;font-size:1.12rem;font-weight:650;letter-spacing:.01em}.fh-footer-search__intro span{display:block;margin-top:.3rem;color:#9ca3af;font-size:.84rem;line-height:1.6}
+    .fh-footer-search__controls{display:grid;grid-template-columns:minmax(0,1fr) 6.25rem;width:min(100%,34rem);min-width:min(34rem,100%);height:46px;overflow:hidden;border:1px solid rgba(167,139,250,.34);border-radius:.75rem;background:#090a12;transition:border-color .2s,box-shadow .2s}
     .fh-footer-search__controls:focus-within{border-color:rgba(167,139,250,.8);box-shadow:0 0 0 3px rgba(139,92,246,.14)}
-    .fh-footer-search__controls input{display:block;width:100%;min-width:0;height:100%;margin:0;padding:0 .9rem;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;color:#f9fafb;-webkit-text-fill-color:#f9fafb;font:inherit;font-size:.88rem;appearance:none}
+    .fh-footer-search__controls input{box-sizing:border-box;display:block;width:100%;min-width:0;height:100%;margin:0;padding:0 .9rem;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;color:#f9fafb;-webkit-text-fill-color:#f9fafb;font:inherit;font-size:.9rem;letter-spacing:.005em;appearance:none}
     .fh-footer-search__controls input:focus,.fh-footer-search__controls input:focus-visible{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
     .fh-footer-search__controls input::placeholder{color:#aaa6bb;opacity:1;-webkit-text-fill-color:#aaa6bb}
-    .fh-footer-search__controls button{display:flex;align-items:center;justify-content:center;gap:.45rem;min-width:7.2rem;margin:.25rem;padding:0 .9rem;border:0;border-radius:.55rem;background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer;transition:filter .2s,transform .2s}.fh-footer-search__controls button:hover{filter:brightness(1.12)}.fh-footer-search__controls button:active{transform:scale(.97)}.fh-footer-search__controls button svg{width:16px;height:16px}
+    .fh-footer-search__controls button{box-sizing:border-box;display:flex;width:calc(100% - .5rem);min-width:0;align-items:center;justify-content:center;gap:.35rem;margin:.25rem;padding:0 .4rem;border:0;border-radius:.55rem;background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;font:inherit;font-size:.82rem;font-weight:600;letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:filter .2s,transform .2s}.fh-footer-search__controls button:hover{filter:brightness(1.12)}.fh-footer-search__controls button:active{transform:scale(.97)}.fh-footer-search__controls button svg{width:16px;height:16px;flex:0 0 16px}
     .fh-footer-search__controls button:focus-visible,.fh-footer-search__suggestions button:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
     .fh-footer-search__suggestions{display:flex;grid-column:1/-1;flex-wrap:wrap;align-items:center;gap:.45rem;color:#858294;font-size:.73rem}
     .fh-footer-search__suggestions button{min-height:2.25rem;padding:.35rem .7rem;border:1px solid rgba(167,139,250,.2);border-radius:999px;background:rgba(139,92,246,.07);color:#c4b5fd;font:inherit;cursor:pointer;transition:background .18s,border-color .18s,color .18s}.fh-footer-search__suggestions button:hover{border-color:rgba(167,139,250,.55);background:rgba(139,92,246,.2);color:#fff}
@@ -18,10 +19,10 @@
     .fh-premium-footer__logo{display:block;width:220px;height:90px;object-fit:contain}
     .fh-premium-footer__brand-column{scroll-margin-top:84px}
     .fh-premium-footer__description{max-width:290px;margin:.7rem 0 1rem;color:#9ca3af;font-size:.9rem;line-height:1.75}
-    .fh-premium-footer__title{margin:0 0 1rem;color:#f3f4f6;font-size:.72rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+    .fh-premium-footer__title{margin:0 0 1rem;color:#f3f4f6;font-family:"Outfit","DM Sans",sans-serif!important;font-size:.9rem;font-weight:700;letter-spacing:.025em;text-transform:none}
     .fh-premium-footer__list{list-style:none;margin:0;padding:0}
     .fh-premium-footer__list li+li{margin-top:.65rem}
-    .fh-premium-footer__list a{display:inline-flex;color:#9ca3af;text-decoration:none;font-size:.86rem;transition:color .2s,transform .2s}
+    .fh-premium-footer__list a{display:inline-flex;color:#b4b5c3;text-decoration:none;font-size:.9rem;font-weight:500;letter-spacing:.005em;transition:color .2s,transform .2s}
     .fh-premium-footer__list a:hover{color:#d8b4fe;transform:translateX(3px)}
     .fh-premium-footer a:focus-visible{outline:2px solid #c084fc;outline-offset:4px;border-radius:3px}
     .fh-premium-footer__social{display:flex;gap:.55rem;margin-top:1.15rem}
@@ -42,7 +43,9 @@
     .fh-premium-footer__legal a:hover{color:#c4b5fd}
     [data-theme="light"] .fh-premium-footer{background:radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.1),transparent 42%),linear-gradient(180deg,#f2f0f8,#e8e7f1);border-color:rgba(139,92,246,.24)}
     [data-theme="light"] .fh-premium-footer__brand,[data-theme="light"] .fh-premium-footer__title{color:#171521}
-    [data-theme="light"] .fh-premium-footer__description,[data-theme="light"] .fh-premium-footer__list a,[data-theme="light"] .fh-premium-footer__bottom{color:#696779}
+    [data-theme="light"] .fh-premium-footer__description,[data-theme="light"] .fh-premium-footer__bottom{color:#374151}
+    [data-theme="light"] .fh-premium-footer__list a{color:#1f2937;font-weight:500}
+    [data-theme="light"] .fh-premium-footer__list a:hover{color:#5b21b6}
     [data-theme="light"] .fh-premium-footer__social a{border-color:rgba(0,0,0,.1);background:rgba(0,0,0,.035);color:#6d42bd}
     [data-theme="light"] .fh-footer-search{border-color:#ddd6fe;background:linear-gradient(115deg,#f5f3ff,#fff);box-shadow:0 12px 30px rgba(31,41,55,.06)}
     [data-theme="light"] .fh-footer-search__intro strong{color:#171521}
@@ -72,14 +75,14 @@
         .fh-premium-footer__legal{gap:.6rem 1rem}
         .fh-premium-footer__social a{width:40px;height:40px}
     }
-    @media(max-width:360px){.fh-premium-footer__grid{column-gap:.85rem}.fh-premium-footer__title{font-size:.69rem}.fh-premium-footer__list a{font-size:.76rem}}
+    @media(max-width:360px){.fh-premium-footer__grid{column-gap:.85rem}.fh-premium-footer__title{font-size:.82rem}.fh-premium-footer__list a{font-size:.76rem}}
 </style>
 <footer class="fh-premium-footer" aria-label="Site footer">
     <div class="fh-premium-footer__inner">
         <form class="fh-footer-search" data-fh-search-form role="search" aria-label="Search FanHub Plus">
             <div class="fh-footer-search__intro"><strong>Find your next favorite</strong><span>Search anime, movies, stories, events and merch.</span></div>
             <div class="fh-footer-search__controls">
-                <input type="search" data-fh-search-query name="q" autocomplete="off" placeholder="What are you looking for?" aria-label="Search all FanHub Plus">
+                <input type="search" data-fh-search-query name="q" autocomplete="off" placeholder="Search FanHub+" aria-label="Search all FanHub Plus">
                 <button type="submit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"/><path d="m20 20-4-4" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span></button>
             </div>
             <div class="fh-footer-search__suggestions" aria-label="Popular searches"><span>Popular:</span>
@@ -112,6 +115,7 @@
                 <li><a href="{{ route('about') }}">About</a></li>
                 <li><a href="{{ route('contact.create') }}">Contact</a></li>
                 <li><a href="{{ route('faqs.index') }}">FAQ</a></li>
+                <li><a href="{{ route('feedback.mine') }}">My support requests</a></li>
                 <li><a href="{{ route('privacy-policy') }}">Privacy Policy</a></li>
                 <li><a href="{{ route('terms') }}">Terms</a></li>
             </ul></nav>
@@ -123,7 +127,7 @@
                 <a href="{{ route('terms') }}">Terms</a>
             </div>
             <div class="fh-premium-footer__creator">
-                <span>Created by Muhammad Shayan</span>
+                <span>Created by Shayan Developer</span>
                 <a href="mailto:shayandeveloper01@gmail.com">shayandeveloper01@gmail.com</a>
             </div>
         </div>

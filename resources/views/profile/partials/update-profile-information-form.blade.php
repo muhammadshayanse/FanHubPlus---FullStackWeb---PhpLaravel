@@ -21,10 +21,16 @@
     @method('patch')
 
     <div class="fh-profile-avatar-row">
-        <button type="button" class="fh-profile-avatar-shell" data-avatar-lightbox-trigger data-avatar-target="[data-profile-avatar-preview]" aria-label="Preview profile photo" title="Preview profile photo">
-            <img src="{{ $user->avatarUrl() }}" data-saved-src="{{ $user->avatarUrl() }}" data-fallback-src="{{ $user->defaultAvatarUrl() }}" data-profile-avatar-preview alt="Profile picture for {{ $user->name }}" class="fh-profile-avatar" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc">
-            <span class="fh-profile-avatar-preview-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
-        </button>
+        @if ($user->hasAvatarPhoto())
+            <button type="button" class="fh-profile-avatar-shell" data-avatar-lightbox-trigger data-avatar-target="[data-profile-avatar-preview]" aria-label="Preview profile photo" title="Preview profile photo">
+                <img src="{{ $user->avatarUrl() }}" data-saved-src="{{ $user->avatarUrl() }}" data-fallback-src="{{ $user->defaultAvatarUrl() }}" data-profile-avatar-preview alt="Profile picture for {{ $user->name }}" class="fh-profile-avatar" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc">
+                <span class="fh-profile-avatar-preview-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9 4 4m11 5 5-5M9 15l-5 5m11-5 5 5"/></svg></span>
+            </button>
+        @else
+            <div class="fh-profile-avatar-shell fh-profile-avatar-shell--empty" role="img" aria-label="No profile photo" title="No profile photo">
+                <img src="{{ $user->defaultAvatarUrl() }}" data-saved-src="{{ $user->defaultAvatarUrl() }}" data-fallback-src="{{ $user->defaultAvatarUrl() }}" data-profile-avatar-preview alt="" class="fh-profile-avatar">
+            </div>
+        @endif
         <div class="fh-profile-avatar-actions">
             <p class="fh-profile-avatar-copy">Profile picture</p>
             <label for="avatar" class="fh-profile-file-label">
@@ -72,6 +78,9 @@
             <label for="phone" class="fh-profile-label">Mobile number</label>
             <input id="phone" name="phone" type="tel" class="fh-profile-input" value="{{ $user->phone }}" placeholder="03XXXXXXXXX" inputmode="tel" autocomplete="tel" maxlength="16" aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}" aria-describedby="phone-help phone-error">
             <p id="phone-help" class="fh-profile-help">Enter 11 digits. The +92 format is also accepted.</p>
+            @unless ($hasRecoveryQuestions)
+                <p class="fh-profile-help">Before adding or changing this number, <a href="#recovery-options" class="underline">set two recovery questions</a> so you can recover your account later.</p>
+            @endunless
             @error('phone')<p id="phone-error" class="fh-profile-error" role="alert">{{ $message }}</p>@enderror
         </div>
     </div>

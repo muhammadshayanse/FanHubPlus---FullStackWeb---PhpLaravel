@@ -9,16 +9,22 @@
 @if ($errors->updatePassword->has('password') && ! $errors->updatePassword->has('current_password'))
     <div class="fh-profile-error" role="alert" aria-live="assertive">{{ $errors->updatePassword->first('password') }}</div>
 @endif
+@if ($errors->updatePassword->has('security_questions'))
+    <div class="fh-profile-error" role="alert" aria-live="assertive">{{ $errors->updatePassword->first('security_questions') }} <a href="#recovery-options" class="underline">Set recovery questions</a></div>
+@endif
+@if ($user->password === null)
+    <p class="fh-profile-help">You signed in with Google and do not have a FanHub+ password yet. Choose one below; future password changes will ask for your current password.</p>
+@endif
 
 <form method="post" action="{{ route('profile.password.update') }}" id="profile-password-form" class="space-y-4">
     @csrf
     @method('put')
 
-    @foreach ([
-        ['id' => 'update_password_current_password', 'name' => 'current_password', 'label' => __('Current password'), 'placeholder' => 'Enter your current password', 'autocomplete' => 'current-password', 'error' => 'current_password'],
+    @php($passwordFields = array_merge($user->password !== null ? [['id' => 'update_password_current_password', 'name' => 'current_password', 'label' => __('Current password'), 'placeholder' => 'Enter your current password', 'autocomplete' => 'current-password', 'error' => 'current_password']] : [], [
         ['id' => 'profile-new-password', 'name' => 'password', 'label' => __('New password'), 'placeholder' => 'Enter a new password', 'autocomplete' => 'new-password', 'error' => 'password'],
         ['id' => 'profile-password-confirmation', 'name' => 'password_confirmation', 'label' => __('Confirm new password'), 'placeholder' => 'Re-enter your new password', 'autocomplete' => 'new-password', 'error' => 'password_confirmation'],
-    ] as $field)
+    ]))
+    @foreach ($passwordFields as $field)
         <div class="fh-profile-field">
             <label for="{{ $field['id'] }}" class="fh-profile-label">{{ $field['label'] }}</label>
             <div class="fh-profile-password-wrap">

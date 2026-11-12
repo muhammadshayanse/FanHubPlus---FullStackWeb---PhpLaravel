@@ -21,7 +21,7 @@ class ExploreController extends Controller
         }
 
         $query = Content::with(['category', 'user'])->withAvg('ratings', 'rating')
-            ->where('status', 'published')->whereNotIn('type', ['music', 'podcast'])
+            ->where('status', 'published')->excludeAudioContent()
             ->search($search)
             ->filter($filters);
         if (filled($categoryFilter) && ! is_numeric($categoryFilter)) {
@@ -38,9 +38,9 @@ class ExploreController extends Controller
 
         // Populate filter dropdowns from actual data
         $categories = Category::where('status', 'active')->orderBy('name')->get();
-        $genres     = Content::where('status', 'published')->whereNotIn('type', ['music', 'podcast'])->whereNotNull('genre')
+        $genres     = Content::where('status', 'published')->excludeAudioContent()->whereNotNull('genre')
                         ->distinct()->orderBy('genre')->pluck('genre');
-        $years      = Content::where('status', 'published')->whereNotIn('type', ['music', 'podcast'])->whereNotNull('year')
+        $years      = Content::where('status', 'published')->excludeAudioContent()->whereNotNull('year')
                         ->distinct()->orderByDesc('year')->pluck('year');
         $types      = ['movie', 'series', 'anime', 'game', 'art', 'other'];
 
@@ -59,7 +59,7 @@ class ExploreController extends Controller
     public function search(Request $request)
     {
         $data = $request->validate(['q' => ['nullable', 'string', 'max:100']]);
-        return response()->json(Content::query()->where('status', 'published')->whereNotIn('type', ['music', 'podcast'])
+        return response()->json(Content::query()->where('status', 'published')->excludeAudioContent()
             ->search($data['q'] ?? null)->orderByDesc('views_count')->limit(8)
             ->get(['id', 'title', 'slug', 'thumbnail', 'year'])
             ->map(fn ($content) => ['title' => $content->title, 'url' => route('contents.show', $content), 'thumbnail' => $content->thumbnailUrl(), 'year' => $content->year]));

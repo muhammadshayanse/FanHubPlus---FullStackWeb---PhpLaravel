@@ -394,7 +394,7 @@ class AnalyticsService
                 // Fallback: most viewed content overall
                 return Content::with('category')
                     ->where('status', 'published')
-                    ->whereNotIn('type', ['music', 'podcast'])
+                    ->excludeAudioContent()
                     ->orderByDesc('views_count')
                     ->limit($limit)
                     ->get();
@@ -403,7 +403,7 @@ class AnalyticsService
             return Content::with('category')
                 ->whereIn('id', $scores)
                 ->where('status', 'published')
-                ->whereNotIn('type', ['music', 'podcast'])
+                ->excludeAudioContent()
                 ->get()
                 ->sortBy(fn($c) => array_search($c->id, $scores->toArray()))
                 ->values();

@@ -92,6 +92,32 @@ class SecurityPasswordRecoveryController extends Controller
         return redirect()->route('password.security-questions');
     }
 
+    public function phoneForm(): View
+    {
+        return view('auth.forgot-mobile');
+    }
+
+    public function startPhoneRecovery(Request $request): RedirectResponse
+    {
+        $request->validate(['email' => ['required', 'email', 'max:255']]);
+        $user = User::whereRaw('LOWER(email) = ?', [Str::lower(trim($request->email))])->first();
+
+        if (! $user || $user->isBanned() || ! $user->phone || $user->securityQuestions()->count() !== 2) {
+            throw ValidationException::withMessages(['email' => 'We could not verify an account with those details.']);
+        }
+
+        $request->session()->regenerate();
+        $request->session()->put('password_recovery', [
+            'user_id' => $user->id,
+            'purpose' => 'phone',
+            'expires_at' => now()->addMinutes(10)->timestamp,
+            'attempts' => 0,
+            'verified' => false,
+        ]);
+
+        return redirect()->route('password.security-questions');
+    }
+
     public function recoveredEmail(Request $request): View|RedirectResponse
     {
         $state = $request->session()->get('password_recovery');
@@ -104,6 +130,18 @@ class SecurityPasswordRecoveryController extends Controller
         return view('auth.recovered-email', ['email' => $user->email]);
     }
 
+    public function recoveredPhone(Request $request): View|RedirectResponse
+    {
+        $state = $request->session()->get('password_recovery');
+        $user = $this->recoveryUser($request);
+        if (! $user || ! ($state['verified'] ?? false) || ($state['purpose'] ?? null) !== 'phone') {
+            return redirect()->route('phone.recovery.form')->withErrors(['email' => 'Please verify your recovery answers first.']);
+        }
+
+        $request->session()->forget('password_recovery');
+        return view('auth.recovered-phone', ['phone' => $user->phone]);
+    }
+
     public function questions(Request $request): View|RedirectResponse
     {
         $user = $this->recoveryUser($request);
@@ -111,9 +149,11 @@ class SecurityPasswordRecoveryController extends Controller
 
         $state = $request->session()->get('password_recovery');
         if ($state['verified']) {
-            return redirect()->route(($state['purpose'] ?? 'password') === 'email'
-                ? 'email.recovery.result'
-                : 'password.recovery.reset');
+            return redirect()->route(match ($state['purpose'] ?? 'password') {
+                'email' => 'email.recovery.result',
+                'phone' => 'phone.recovery.result',
+                default => 'password.recovery.reset',
+            });
         }
 
         $digits = preg_replace('/\D/', '', (string) $user->phone);
@@ -169,6 +209,9 @@ class SecurityPasswordRecoveryController extends Controller
 
         if (($state['purpose'] ?? 'password') === 'email') {
             return redirect()->route('email.recovery.result');
+        }
+        if (($state['purpose'] ?? 'password') === 'phone') {
+            return redirect()->route('phone.recovery.result');
         }
 
         return redirect()->route('password.recovery.reset');

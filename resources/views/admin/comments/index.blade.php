@@ -35,7 +35,14 @@
         @forelse ($comments as $comment)
             <article id="comment-{{ $comment->id }}" class="rounded-xl border border-gray-800 bg-gray-900 p-5">
                 <div class="flex flex-wrap items-start gap-3">
-                    <img src="{{ $comment->user?->avatarUrl() ?? asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src='{{ asset('images/fanhub-avatar.svg') }}'" alt="" class="h-11 w-11 rounded-full border border-violet-400/30 object-cover">
+                    @if ($comment->user)
+                        <button type="button" data-avatar-lightbox-trigger data-avatar-src="{{ $comment->user->avatarUrl() }}" data-avatar-alt="{{ $comment->user->name }} profile photo" aria-label="Preview {{ $comment->user->name }}'s profile photo" title="Preview profile photo" class="fh-avatar-hoverable group relative block h-11 w-11 shrink-0 overflow-hidden rounded-full border border-violet-400/30 bg-gray-800 p-0">
+                            <img src="{{ $comment->user->avatarUrl() }}" onerror="this.onerror=null;this.src='{{ asset('images/fanhub-avatar.svg') }}'" alt="" class="h-full w-full rounded-full object-cover">
+                            <span class="fh-avatar-hover-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
+                        </button>
+                    @else
+                        <img src="{{ asset('images/fanhub-avatar.svg') }}" alt="" class="h-11 w-11 shrink-0 rounded-full border border-violet-400/30 object-cover">
+                    @endif
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2"><h2 @class(['font-semibold text-white' => $comment->user, 'font-semibold text-rose-300' => ! $comment->user])>{{ $comment->user?->displayName() ?? 'Unavailable' }}</h2><x-user-role-badge :user="$comment->user" :unavailable="! $comment->user" /></div>
                         <p class="mt-0.5 text-xs text-gray-400">{{ $comment->content?->title ?? 'Deleted content' }} Ã‚Â· {{ $comment->created_at?->format('d M Y, h:i A') }}</p>

@@ -8,15 +8,30 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <title>Admin — {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
     <style>
+        body.fh-admin .fh-admin__profile-menu{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif}
+        body.fh-admin .fh-admin__profile-name{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif;font-size:1.08rem;font-weight:700;letter-spacing:.015em}
+        body.fh-admin .fh-admin__profile-email{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em}
+        body.fh-admin .fh-admin__profile-link{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif;font-size:.94rem;font-weight:500;letter-spacing:.015em}
+        body.fh-admin .fh-admin__user-name{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em}
+        body.fh-admin .fh-admin-shell>aside{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif}
+        body.fh-admin .fh-admin-shell>aside nav{font-size:.94rem;letter-spacing:.012em}
+        body.fh-admin .fh-admin-shell>aside nav a{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif;font-size:.94rem;font-weight:500;letter-spacing:.012em}
+        body.fh-admin .fh-admin-shell>aside>div:first-child a{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif}
+        body.fh-admin .fh-admin-shell>aside>div:first-child a span{font-size:.68rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+        body.fh-admin .fh-admin-shell>aside>div:last-child{font-family:'Outfit','DM Sans',ui-sans-serif,system-ui,sans-serif;letter-spacing:.015em}
         .fh-admin-search-wrap{position:relative;flex:1;min-width:0}
         .fh-admin-search-wrap>input{width:100%}
         .fh-admin-search-clear{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);padding:.15rem .45rem;border-radius:.4rem;color:#9ca3af;background:#1f2937;font-size:.8rem}
         .fh-admin-search-clear:hover{color:#fff;background:#374151}
-        .fh-admin-suggestions{position:absolute;z-index:60;top:calc(100% + .4rem);left:0;right:0;overflow:hidden;border:1px solid rgba(139,92,246,.45);border-radius:.75rem;background:#151827;box-shadow:0 16px 35px rgba(0,0,0,.45)}
+        .fh-admin-suggestions{position:absolute;z-index:60;top:calc(100% + .4rem);left:0;right:0;overflow:hidden;border:1px solid rgba(139,92,246,.45);border-radius:.75rem;background:#151827;box-shadow:0 16px 35px rgba(0,0,0,.45);opacity:0;transform:translateY(-5px) scale(.99);transform-origin:top center;transition:opacity .16s ease,transform .16s ease}
+        .fh-admin-suggestions.is-open{opacity:1;transform:translateY(0) scale(1)}
         .fh-admin-suggestion{display:block;width:100%;padding:.65rem .85rem;text-align:left;color:#e5e7eb;font-size:.875rem}
         .fh-admin-suggestion:hover,.fh-admin-suggestion[aria-selected="true"]{background:rgba(124,58,237,.2);color:#fff}
         .fh-admin-suggestion-empty{padding:.65rem .85rem;color:#9ca3af;font-size:.8rem}
@@ -89,10 +104,10 @@
     $sidebarCommentCount = auth()->user()->unreadNotifications()->where('data->kind', 'comment')->count();
     $sidebarContactCount = auth()->user()->unreadNotifications()->where('data->kind', 'feedback')->count();
 @endphp
-<div class="fh-admin-shell flex min-h-screen" x-data="{ sidebarOpen: false, notificationCounts: { comment: {{ $sidebarCommentCount ?? 0 }}, feedback: {{ $sidebarContactCount ?? 0 }} }, updateNotificationCount(event) { const {kind, count} = event.detail || {}; if (kind in this.notificationCounts) this.notificationCounts[kind] = Number(count) || 0; } }" @admin-notification-count.window="updateNotificationCount($event)">
+<div class="fh-admin-shell flex min-h-screen" x-data="{ sidebarOpen: false, notificationCounts: { comment: {{ $sidebarCommentCount ?? 0 }}, feedback: {{ $sidebarContactCount ?? 0 }} }, updateNotificationCount(event) { const {kind, count} = event.detail || {}; if (kind in this.notificationCounts) this.notificationCounts[kind] = Number(count) || 0; } }" @admin-notification-count.window="updateNotificationCount($event)" @keydown.escape.window="if (sidebarOpen) { sidebarOpen=false; $nextTick(() => $refs.adminMenuToggle.focus()) }">
 
     {{-- ── Sidebar ──────────────────────────────────────────────────────── --}}
-    <aside class="fixed inset-y-0 left-0 z-40 w-60 bg-gray-900 border-r border-gray-800 flex flex-col transform transition-transform duration-200"
+    <aside id="fh-admin-sidebar" x-ref="adminSidebar" class="fixed inset-y-0 left-0 z-40 w-60 bg-gray-900 border-r border-gray-800 flex flex-col transform transition-transform duration-200"
            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
 
         <div class="h-16 flex items-center px-5 border-b border-gray-800 shrink-0">
@@ -166,7 +181,9 @@
 
     {{-- Overlay (mobile) --}}
     <div class="fixed inset-0 z-30 bg-black/50 lg:hidden"
-         x-show="sidebarOpen" @click="sidebarOpen=false" x-cloak></div>
+         x-show="sidebarOpen" @click="sidebarOpen=false; $nextTick(() => $refs.adminMenuToggle.focus())"
+         x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" x-cloak></div>
 
     {{-- ── Main content ─────────────────────────────────────────────────── --}}
     <div class="flex-1 flex flex-col lg:ml-60 min-w-0">
@@ -174,7 +191,7 @@
         {{-- Top bar --}}
         <header class="fh-admin__topbar h-16 bg-gray-900 border-b border-gray-800 flex items-center justify-between px-4 sm:px-6 shrink-0 relative z-20">
             {{-- Hamburger (mobile) --}}
-            <button @click="sidebarOpen=true" class="fh-admin__menu-toggle lg:hidden text-gray-400 hover:text-white" aria-label="Open admin navigation">
+            <button x-ref="adminMenuToggle" @click="sidebarOpen=true; $nextTick(() => $refs.adminSidebar.querySelector('a[href]')?.focus())" :aria-expanded="sidebarOpen" aria-controls="fh-admin-sidebar" class="fh-admin__menu-toggle lg:hidden text-gray-400 hover:text-white" aria-label="Open admin navigation">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
@@ -196,19 +213,25 @@
                     <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
                     <span class="fh-admin__theme-label">Theme</span>
                 </button>
-                <div class="fh-admin__profile-wrap" x-data="{ profileMenuOpen: false }" @click.outside="profileMenuOpen = false" @keydown.escape.window="profileMenuOpen = false" @pageshow.window="profileMenuOpen = false">
+                <div class="fh-admin__profile-wrap" x-data="{ profileMenuOpen: false, profileCloseTimer: null }" @mouseenter="clearTimeout(profileCloseTimer); profileMenuOpen = true" @mouseleave="profileCloseTimer = setTimeout(() => profileMenuOpen = false, 220)" @focusin="clearTimeout(profileCloseTimer); profileMenuOpen = true" @focusout="if (!$el.contains($event.relatedTarget)) profileCloseTimer = setTimeout(() => profileMenuOpen = false, 120)" @click.outside="clearTimeout(profileCloseTimer); profileMenuOpen = false" @keydown.escape.window="if (profileMenuOpen) { clearTimeout(profileCloseTimer); profileMenuOpen = false; $refs.adminProfileTrigger.focus() }" @keydown.arrow-down.prevent="profileMenuOpen = true; $nextTick(() => $refs.adminProfileMenu.querySelector('a[href],button')?.focus())" @pageshow.window="clearTimeout(profileCloseTimer); profileMenuOpen = false">
                     <div class="fh-admin__profile-actions">
-                        <button type="button" class="fh-admin__profile-trigger group" data-avatar-lightbox-trigger data-avatar-target="#admin-header-avatar" aria-label="View your profile photo full size" title="View profile photo">
+                        <button x-ref="adminProfileTrigger" type="button" class="fh-admin__profile-trigger group" @click="profileMenuOpen = !profileMenuOpen" :aria-expanded="profileMenuOpen" aria-controls="fh-admin-profile-menu" aria-haspopup="menu" aria-label="Open account menu" title="Open account menu">
                             <img id="admin-header-avatar" src="{{ Auth::user()->avatarUrl() }}" data-fallback-avatar="{{ Auth::user()->defaultAvatarUrl() }}" onerror="this.onerror=null;this.src=this.dataset.fallbackAvatar" alt="" class="fh-admin__avatar h-7 w-7 rounded-full object-cover">
-                            <span aria-hidden="true" class="fh-admin__avatar-preview-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
                         </button>
-                        <button type="button" class="fh-admin__menu-trigger" @click="profileMenuOpen = !profileMenuOpen" :aria-expanded="profileMenuOpen" aria-label="Open account menu" title="Account menu"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.4a.75.75 0 0 1 1.06 0L10 11.1l3.74-3.7a.75.75 0 1 1 1.06 1.06l-4.27 4.23a.75.75 0 0 1-1.06 0L5.2 8.46a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button>
                     </div>
-                    <div class="fh-admin__profile-menu" x-show="profileMenuOpen" x-cloak>
+                    <div id="fh-admin-profile-menu" x-ref="adminProfileMenu" class="fh-admin__profile-menu" x-show="profileMenuOpen" @mouseenter="clearTimeout(profileCloseTimer)" @keydown.arrow-down.prevent.stop="const items=[...$refs.adminProfileMenu.querySelectorAll('a[href],button:not([disabled])')]; const i=items.indexOf(document.activeElement); items[(i+1)%items.length]?.focus()" @keydown.arrow-up.prevent.stop="const items=[...$refs.adminProfileMenu.querySelectorAll('a[href],button:not([disabled])')]; const i=items.indexOf(document.activeElement); items[(i-1+items.length)%items.length]?.focus()" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2 scale-[.98]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-2 scale-[.98]" x-cloak>
                         <div class="fh-admin__profile-summary {{ Auth::user()->isSuperAdmin() ? 'fh-admin__profile-summary--owner' : '' }}">
-                            <div class="fh-admin__profile-name {{ Auth::user()->isSuperAdmin() ? 'fh-admin__profile-name--owner' : '' }}">{{ Auth::user()->displayName() }}</div>
-                            <div class="fh-admin__profile-email">{{ Auth::user()->email }}</div>
-                            <x-user-role-badge :user="Auth::user()" class="mt-2" />
+                            <div class="fh-admin__profile-identity">
+                                <button type="button" class="fh-admin__profile-photo" data-avatar-lightbox-trigger data-avatar-src="{{ Auth::user()->avatarUrl() }}" data-avatar-alt="{{ Auth::user()->name }} profile photo" aria-label="Zoom profile photo" title="Zoom profile photo">
+                                    <img src="{{ Auth::user()->avatarUrl() }}" alt="">
+                                    <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
+                                </button>
+                                <div class="fh-admin__profile-identity-copy">
+                                    <div class="fh-admin__profile-name {{ Auth::user()->isSuperAdmin() ? 'fh-admin__profile-name--owner' : '' }}">{{ Auth::user()->displayName() }}</div>
+                                    <div class="fh-admin__profile-email">{{ Auth::user()->email }}</div>
+                                    <x-user-role-badge :user="Auth::user()" class="mt-2" />
+                                </div>
+                            </div>
                         </div>
                         <a href="{{ route('dashboard') }}" class="fh-admin__profile-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7M5 9v11h14V9m-9 11v-6h4v6"/></svg>Dashboard</a>
                         <a href="{{ route('articles.index') }}" class="fh-admin__profile-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Articles</a>
@@ -281,12 +304,27 @@
         list.className = 'fh-admin-suggestions';
         list.hidden = true;
         list.setAttribute('role', 'listbox');
+        list.id = `fh-admin-suggestions-${scope}`;
+        list.setAttribute('aria-label', 'Search suggestions');
         wrapper.append(list);
+        input.setAttribute('aria-controls', list.id);
+        input.setAttribute('aria-autocomplete', 'list');
+        input.setAttribute('aria-expanded', 'false');
 
         let timer;
+        let hideTimer;
         let requestNumber = 0;
         let activeIndex = -1;
-        const close = () => { list.hidden = true; activeIndex = -1; };
+        const close = () => {
+            activeIndex = -1;
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+            list.setAttribute('aria-hidden', 'true');
+            list.inert = true;
+            list.classList.remove('is-open');
+            window.clearTimeout(hideTimer);
+            if (!list.hidden) hideTimer = window.setTimeout(() => { list.hidden = true; }, 170);
+        };
         const selectItem = (value) => {
             input.value = value;
             close();
@@ -304,6 +342,7 @@
                 items.forEach((item, index) => {
                     const option = document.createElement('button');
                     option.type = 'button';
+                    option.id = `${list.id}-option-${index}`;
                     option.className = 'fh-admin-suggestion';
                     option.setAttribute('role', 'option');
                     option.setAttribute('aria-selected', 'false');
@@ -313,7 +352,12 @@
                     list.append(option);
                 });
             }
+            window.clearTimeout(hideTimer);
             list.hidden = false;
+            list.inert = false;
+            list.setAttribute('aria-hidden', 'false');
+            input.setAttribute('aria-expanded', 'true');
+            requestAnimationFrame(() => list.classList.add('is-open'));
         };
 
         input.addEventListener('input', () => {
@@ -350,6 +394,7 @@
                 event.preventDefault();
                 activeIndex = (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
                 options.forEach((option, index) => option.setAttribute('aria-selected', String(index === activeIndex)));
+                input.setAttribute('aria-activedescendant', options[activeIndex].id);
             } else if (event.key === 'Enter' && activeIndex >= 0) {
                 event.preventDefault();
                 options[activeIndex].click();

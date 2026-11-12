@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Content</h2>
+        <div class="fh-editor-heading"><span>Community library</span><h1>Edit Content</h1><p>Polish the details and artwork for your FanHub+ listing.</p></div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="fh-content-edit py-10 sm:py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow sm:rounded-lg p-6">
+            <div class="fh-content-edit__panel bg-white shadow sm:rounded-lg p-6">
 
                 <form method="POST" action="{{ route('contents.update', $content) }}"
                       enctype="multipart/form-data" class="space-y-6">

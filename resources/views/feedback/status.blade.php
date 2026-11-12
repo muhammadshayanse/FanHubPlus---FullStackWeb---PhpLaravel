@@ -4,7 +4,7 @@
         <h1 class="text-lg font-semibold text-white mt-1">Track a support request</h1>
     </x-slot>
 
-    <div class="max-w-2xl mx-auto px-4 py-10">
+    <div class="fh-support-status max-w-2xl mx-auto px-4 py-10">
 
         <form method="POST" action="{{ route('feedback.status') }}"
               class="bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-4">

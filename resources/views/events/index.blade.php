@@ -210,8 +210,8 @@
             </button>
 
             {{-- Map / Calendar toggle --}}
-            <div class="fh-event-filter-view ml-auto flex rounded-lg overflow-hidden border border-gray-700">
-                <button @click="switchTab('map')"
+            <div class="fh-event-filter-view ml-auto flex rounded-lg overflow-hidden border border-gray-700" role="tablist" aria-label="Event views">
+                <button id="events-map-tab" x-ref="mapTab" role="tab" aria-controls="events-map-panel" :aria-selected="tab === 'map'" :tabindex="tab === 'map' ? 0 : -1" @keydown.arrow-right.prevent="$refs.calendarTab.focus(); switchTab('calendar')" @keydown.arrow-left.prevent="$refs.calendarTab.focus(); switchTab('calendar')" @click="switchTab('map')"
                         :class="tab === 'map' ? 'bg-indigo-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'"
                         class="px-4 py-2 text-sm font-medium transition flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -220,7 +220,7 @@
                     </svg>
                     Map
                 </button>
-                <button @click="switchTab('calendar')"
+                <button id="events-calendar-tab" x-ref="calendarTab" role="tab" aria-controls="events-calendar-panel" :aria-selected="tab === 'calendar'" :tabindex="tab === 'calendar' ? 0 : -1" @keydown.arrow-left.prevent="$refs.mapTab.focus(); switchTab('map')" @keydown.arrow-right.prevent="$refs.mapTab.focus(); switchTab('map')" @click="switchTab('calendar')"
                         :class="tab === 'calendar' ? 'bg-indigo-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'"
                         class="px-4 py-2 text-sm font-medium transition flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -234,7 +234,7 @@
         <p x-show="filterMessage" x-text="filterMessage" role="status" class="mb-4 text-sm text-rose-300" x-cloak></p>
 
         {{-- ── Map view ─────────────────────────────────────────────────────── --}}
-        <div x-show="tab === 'map'" x-cloak>
+        <div id="events-map-panel" role="tabpanel" aria-labelledby="events-map-tab" x-show="tab === 'map'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" x-cloak>
             <section class="mt-6 bg-gray-900 border border-gray-800 rounded-xl overflow-hidden" aria-labelledby="events-default-location-title">
                 <div class="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div>
@@ -254,7 +254,7 @@
         </div>
 
         {{-- ── Calendar view ────────────────────────────────────────────────── --}}
-        <div x-show="tab === 'calendar'" x-cloak>
+        <div id="events-calendar-panel" role="tabpanel" aria-labelledby="events-calendar-tab" x-show="tab === 'calendar'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" x-cloak>
             <div id="event-calendar" class="rounded-xl border border-gray-700 overflow-hidden bg-gray-800 p-4"></div>
 
             {{-- Day-click panel: shows events for the selected day --}}

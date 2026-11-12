@@ -20,6 +20,9 @@
     // ── Scroll-reveal selector ───────────────────────────────────────────────
     const selector = [
         '[data-scroll-reveal]',
+        'main.fh-app-main > section',
+        'main.fh-app-main article',
+        '.fh-home-page > section',
         '.fh-content-card',
         '.fh-card',
         '.fh-category-card',

@@ -8,9 +8,9 @@
         </div>
         <div class="space-y-3">
             @forelse ($faqs as $faq)
-                <details class="rounded-xl border border-white/10 bg-white/[.03] p-4 open:border-violet-400/40 open:bg-violet-500/[.05]">
+                <details class="fh-faq-item rounded-xl border border-white/10 bg-white/[.03] p-4 open:border-violet-400/40 open:bg-violet-500/[.05]">
                     <summary class="cursor-pointer font-semibold text-gray-100 marker:text-violet-300">{{ $faq->question }}</summary>
-                    <p class="mt-3 text-sm leading-6 text-gray-400">{{ $faq->answer }}</p>
+                    <p class="fh-faq-answer mt-3 text-sm leading-6 text-gray-400">{{ $faq->answer }}</p>
                 </details>
             @empty
                 <x-fh-empty-state title="No FAQs published yet" desc="Please contact FanHub+ support if you need help." />

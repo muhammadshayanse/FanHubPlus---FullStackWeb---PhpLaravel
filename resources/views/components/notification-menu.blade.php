@@ -73,7 +73,7 @@
             }
          }"
          @keydown.escape.window="open=false">
-        <button type="button" class="fh-notification-toggle" @click="open=!open; if(open) load()"
+        <button x-ref="notificationToggle" type="button" class="fh-notification-toggle" @click="open=!open; if(open) load()"
                 :aria-expanded="open" aria-controls="fh-notifications-panel"
                 aria-label="Open notifications" title="Notifications" data-fh-notification-toggle>
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -83,14 +83,15 @@
             <span x-show="unreadCount>0" x-text="unreadCount>99?'99+':unreadCount" class="fh-notification-badge" x-cloak></span>
         </button>
 
-        <section id="fh-notifications-panel" x-show="open" x-cloak @click.outside="if (!$event.target.closest('[data-fh-notification-toggle]')) open=false"
+        <section id="fh-notifications-panel" x-show="open" x-cloak @click.outside="if (!$event.target.closest('[data-fh-notification-toggle]')) open=false" @keydown.escape.stop.prevent="open=false; $refs.notificationToggle.focus()"
+                 x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2 scale-[.98]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-2 scale-[.98]"
                  class="fh-notifications-panel" role="region" aria-label="Notifications">
             <div class="fh-notifications-panel__heading">
                 <div><h2>Notifications</h2><p>Messages and activity from your community</p></div>
                 <div class="fh-notifications-panel__actions">
                     <button type="button" class="fh-notification-bulk fh-notification-bulk--clear" @click="clearAll()" :disabled="notifications.length===0">Clear all</button>
                     <button type="button" class="fh-notification-bulk fh-notification-bulk--read" @click="readAll()" :disabled="unreadCount===0">Mark all read</button>
-                    <button type="button" class="fh-notifications-close" @click="open=false" aria-label="Close notifications" title="Close">
+                    <button type="button" class="fh-notifications-close" @click="open=false; $nextTick(() => $refs.notificationToggle.focus())" aria-label="Close notifications" title="Close">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     </button>
                 </div>
@@ -116,11 +117,13 @@
                         </span>
                         <span class="fh-notification-item__copy">
                             <span class="fh-notification-item__sender">
-                                <strong x-text="notification.meta?.actor_name || 'FanHub+'" :class="notification.meta?.actor_deleted ? 'text-rose-300' : ''"></strong>
-                                <span x-show="notification.meta?.actor_deleted" x-cloak class="fh-role-badge fh-role-badge--unavailable inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-rose-400/45 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold leading-none text-rose-300">Unavailable</span>
-                                <span x-show="!notification.meta?.actor_deleted && notification.meta?.actor_is_banned" x-cloak class="fh-role-badge fh-role-badge--banned inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-rose-400/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold leading-none text-rose-300">Banned</span>
-                                <span x-show="!notification.meta?.actor_deleted && !notification.meta?.actor_is_banned && notification.meta?.actor_is_super_admin" x-cloak class="fh-role-badge fh-role-badge--owner inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold leading-none text-amber-200">Super Admin · Owner</span>
-                                <span x-show="!notification.meta?.actor_deleted && !notification.meta?.actor_is_banned && !notification.meta?.actor_is_super_admin && notification.meta?.actor_is_admin" x-cloak class="fh-role-badge fh-role-badge--admin inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 py-1 text-[11px] font-semibold leading-none text-violet-200">Admin</span>
+                                <span class="fh-notification-item__sender-line">
+                                    <strong x-text="notification.meta?.actor_name || 'FanHub+'" :class="notification.meta?.actor_deleted ? 'text-rose-300' : ''"></strong>
+                                    <span x-show="notification.meta?.actor_deleted" x-cloak class="fh-role-badge fh-role-badge--unavailable inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-rose-400/45 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold leading-none text-rose-300">Unavailable</span>
+                                    <span x-show="!notification.meta?.actor_deleted && notification.meta?.actor_is_banned" x-cloak class="fh-role-badge fh-role-badge--banned inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-rose-400/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold leading-none text-rose-300">Banned</span>
+                                    <span x-show="!notification.meta?.actor_deleted && !notification.meta?.actor_is_banned && notification.meta?.actor_is_super_admin" x-cloak class="fh-role-badge fh-role-badge--owner inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold leading-none text-amber-200">Super Admin · Owner</span>
+                                    <span x-show="!notification.meta?.actor_deleted && !notification.meta?.actor_is_banned && !notification.meta?.actor_is_super_admin && notification.meta?.actor_is_admin" x-cloak class="fh-role-badge fh-role-badge--admin inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 py-1 text-[11px] font-semibold leading-none text-violet-200">Admin</span>
+                                </span>
                             </span>
                             <small class="fh-notification-item__email" x-show="notification.meta?.actor_email" x-text="notification.meta?.actor_email"></small>
                             <span x-show="notification.category" x-text="notification.category" class="fh-notification-item__category" :class="notification.category==='Contact Form'?'is-contact':'is-comment'"></span>

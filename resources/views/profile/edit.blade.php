@@ -29,6 +29,9 @@
         .fh-profile-avatar-row{display:flex;align-items:center;gap:1.15rem;min-width:0;margin-bottom:1.25rem;padding:1rem;border:1px solid rgba(255,255,255,.075);border-radius:1rem;background:rgba(255,255,255,.025)}
         .fh-profile-avatar-shell{position:relative;isolation:isolate;display:block;flex:0 0 auto;width:clamp(5rem,13vw,6.25rem);height:clamp(5rem,13vw,6.25rem);padding:3px;border:0;border-radius:50%;background:linear-gradient(140deg,#a78bfa,#9333ea 52%,#ec4899);box-shadow:0 0 0 5px rgba(139,92,246,.08),0 0 28px rgba(139,92,246,.28);cursor:zoom-in;touch-action:manipulation;transition:transform .25s,box-shadow .25s}
         .fh-profile-avatar-shell:hover{transform:translateY(-2px) scale(1.035);box-shadow:0 0 0 6px rgba(139,92,246,.11),0 0 36px rgba(236,72,153,.27)}
+        .fh-profile-avatar-shell--empty{cursor:default}
+        .fh-profile-avatar-shell--empty:hover{transform:none;box-shadow:0 0 0 5px rgba(139,92,246,.08),0 0 28px rgba(139,92,246,.28)}
+        .fh-profile-avatar-shell--empty .fh-profile-avatar-preview-overlay{display:none}
         .fh-profile-avatar-shell:focus-visible{outline:3px solid #c4b5fd;outline-offset:5px}
         .fh-profile-avatar{display:block;width:100%;height:100%;border:2px solid #151222;border-radius:50%;background:#1a1728;object-fit:cover}
         .fh-profile-avatar-preview-overlay{position:absolute;inset:3px;display:grid;place-items:center;border:2px solid #151222;border-radius:50%;background:rgba(12,10,20,.58);color:#fff;opacity:0;transition:opacity .18s}
@@ -133,6 +136,9 @@
             <section class="fh-profile-card" aria-labelledby="profile-information-title">
                 @include('profile.partials.update-profile-information-form')
             </section>
+            <section class="fh-profile-card" id="recovery-options" aria-labelledby="recovery-options-title">
+                @include('profile.partials.recovery-options-form')
+            </section>
             <section class="fh-profile-card" aria-labelledby="update-password-title">
                 @include('profile.partials.update-password-form')
             </section>
@@ -215,6 +221,13 @@
             const setNavbarAvatar = (url) => {
                 document.querySelectorAll('[data-auth-avatar]').forEach((image) => {
                     image.src = url || image.dataset.defaultAvatar;
+                    const preview = image.closest('[data-avatar-lightbox-trigger]');
+                    if (preview) {
+                        preview.disabled = !url;
+                        preview.classList.toggle('fh-nav__profile-preview--empty', !url);
+                        if (url) preview.setAttribute('data-avatar-lightbox-trigger', '');
+                        else preview.removeAttribute('data-avatar-lightbox-trigger');
+                    }
                 });
             };
 
@@ -273,9 +286,15 @@
 
                 const previousPreview = avatarPreview?.src;
                 const previousSavedAvatar = avatarPreview?.dataset.savedSrc;
+                const profilePreview = avatarPreview?.closest('[data-avatar-lightbox-trigger]');
                 const token = removeAvatarForm.querySelector('input[name="_token"]')?.value;
 
                 if (avatarPreview) avatarPreview.src = avatarPreview.dataset.fallbackSrc;
+                if (profilePreview) {
+                    profilePreview.disabled = true;
+                    profilePreview.classList.add('fh-profile-avatar-shell--empty');
+                    profilePreview.removeAttribute('data-avatar-lightbox-trigger');
+                }
                 setNavbarAvatar();
                 removeAvatarButton.classList.add('is-loading');
                 removeAvatarButton.disabled = true;
@@ -313,6 +332,11 @@
                     showAvatarToast(result.message || 'Your profile picture was removed.');
                 } catch (error) {
                     if (avatarPreview && previousPreview) avatarPreview.src = previousPreview;
+                    if (profilePreview) {
+                        profilePreview.disabled = false;
+                        profilePreview.classList.remove('fh-profile-avatar-shell--empty');
+                        profilePreview.setAttribute('data-avatar-lightbox-trigger', '');
+                    }
                     setNavbarAvatar(previousSavedAvatar);
                     showAvatarToast(error.message || 'The profile picture could not be removed. Please try again.', true);
                 } finally {

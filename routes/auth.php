@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\Auth\FirebaseGoogleSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -22,6 +23,8 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('login/google', [FirebaseGoogleSessionController::class, 'store'])
+        ->middleware('throttle:10,1')->name('login.google');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
@@ -32,6 +35,12 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1')->name('email.recovery.start');
     Route::get('forgot-email/recovered', [SecurityPasswordRecoveryController::class, 'recoveredEmail'])
         ->name('email.recovery.result');
+    Route::get('forgot-mobile', [SecurityPasswordRecoveryController::class, 'phoneForm'])
+        ->name('phone.recovery.form');
+    Route::post('forgot-mobile', [SecurityPasswordRecoveryController::class, 'startPhoneRecovery'])
+        ->middleware('throttle:5,1')->name('phone.recovery.start');
+    Route::get('forgot-mobile/recovered', [SecurityPasswordRecoveryController::class, 'recoveredPhone'])
+        ->name('phone.recovery.result');
 
     Route::post('forgot-password/security', [SecurityPasswordRecoveryController::class, 'lookup'])
         ->middleware('throttle:5,1')->name('password.security.lookup');

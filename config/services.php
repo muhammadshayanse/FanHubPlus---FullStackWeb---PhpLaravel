@@ -47,6 +47,11 @@ return [
         'key' => env('ANTHROPIC_API_KEY'),
     ],
 
+    'firebase' => [
+        'project_id' => env('FIREBASE_PROJECT_ID', env('VITE_FIREBASE_PROJECT_ID')),
+        'ca_bundle' => env('FIREBASE_CA_BUNDLE'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Automatic Poster Lookup (TMDB + Jikan)

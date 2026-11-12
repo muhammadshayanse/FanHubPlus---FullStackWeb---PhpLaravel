@@ -11,9 +11,12 @@ class RegistrationTest extends TestCase
 
     public function test_registration_screen_can_be_rendered(): void
     {
-        $response = $this->get('/register');
-
-        $response->assertStatus(200);
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('data-firebase-google-login')
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false)
+            ->assertDontSee('GitHub');
     }
 
     public function test_new_users_can_register(): void

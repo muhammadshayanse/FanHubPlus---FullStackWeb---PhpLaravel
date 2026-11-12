@@ -21,7 +21,22 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        return view('profile.edit', ['user' => $request->user()]);
+        $questions = [
+            'pet_name' => 'What was your first pet’s name?',
+            'favorite_teacher' => 'What was your favorite teacher’s name?',
+            'first_school' => 'What was the name of your first school?',
+            'childhood_friend' => 'What was your childhood friend’s name?',
+            'birth_city' => 'In which city were you born?',
+        ];
+
+        $savedQuestions = $request->user()->securityQuestions()->orderBy('question_key')->pluck('question_key')->all();
+
+        return view('profile.edit', [
+            'user' => $request->user(),
+            'securityQuestionOptions' => $questions,
+            'savedSecurityQuestions' => $savedQuestions,
+            'hasRecoveryQuestions' => count($savedQuestions) === 2,
+        ]);
     }
 
     public function update(ProfileUpdateRequest $request): RedirectResponse
@@ -34,6 +49,12 @@ class ProfileController extends Controller
         if ($phoneInput !== '' && ! $phone) {
             return back()->withErrors([
                 'phone' => 'Enter a valid 11-digit Pakistani mobile number, for example 03XXXXXXXXX.',
+            ])->withInput();
+        }
+
+        if ($phone !== $user->phone && $user->securityQuestions()->count() !== 2) {
+            return back()->withErrors([
+                'phone' => 'Save two recovery questions before adding or changing your mobile number.',
             ])->withInput();
         }
 

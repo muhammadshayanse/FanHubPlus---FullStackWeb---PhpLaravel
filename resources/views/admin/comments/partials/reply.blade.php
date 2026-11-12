@@ -1,5 +1,12 @@
 <div class="flex items-start gap-2.5 py-2">
-    <img src="{{ $reply->user?->avatarUrl() ?? asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src='{{ asset('images/fanhub-avatar.svg') }}'" alt="" class="h-8 w-8 rounded-full border border-gray-700 object-cover">
+    @if ($reply->user)
+        <button type="button" data-avatar-lightbox-trigger data-avatar-src="{{ $reply->user->avatarUrl() }}" data-avatar-alt="{{ $reply->user->name }} profile photo" aria-label="Preview {{ $reply->user->name }}'s profile photo" title="Preview profile photo" class="fh-avatar-hoverable group relative block h-8 w-8 shrink-0 overflow-hidden rounded-full border border-gray-700 bg-gray-800 p-0">
+            <img src="{{ $reply->user->avatarUrl() }}" onerror="this.onerror=null;this.src='{{ asset('images/fanhub-avatar.svg') }}'" alt="" class="h-full w-full rounded-full object-cover">
+            <span class="fh-avatar-hover-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
+        </button>
+    @else
+        <img src="{{ asset('images/fanhub-avatar.svg') }}" alt="" class="h-8 w-8 shrink-0 rounded-full border border-gray-700 object-cover">
+    @endif
     <div class="min-w-0 flex-1">
         <p class="flex flex-wrap items-center gap-2 text-xs"><span @class(['font-semibold text-white' => $reply->user, 'font-semibold text-rose-300' => ! $reply->user])>{{ $reply->user?->displayName() ?? 'Unavailable' }}</span><x-user-role-badge :user="$reply->user" :unavailable="! $reply->user" /><span class="font-normal text-gray-500">replied</span></p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-gray-300">{{ $reply->body }}</p>

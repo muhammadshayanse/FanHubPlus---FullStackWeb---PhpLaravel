@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\Route;
 
 // ── Public routes ─────────────────────────────────────────────────────────────
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
-Route::get('/media/{path}', [\App\Http\Controllers\MediaController::class, 'serve'])->where('path', '.*')->name('media.public');
+Route::get('/media/{path}', [\App\Http\Controllers\MediaController::class, 'serve'])->where('path', '.+')->name('media.public');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/', HomeController::class)->name('home');
 Route::get('/explore', ExploreController::class)->name('explore');
@@ -100,6 +100,9 @@ Route::get('/faqs/search', [FaqController::class, 'search'])->name('faqs.search'
 
 // Chatbot API — /chat/message is rate-limited to 20 requests/hour per user or IP
 Route::get('/chat/history', [ChatController::class, 'history'])->name('chat.history')->middleware('auth');
+Route::get('/chat/conversations', [ChatController::class, 'conversations'])->name('chat.conversations')->middleware('auth');
+Route::patch('/chat/conversations/{sessionId}', [ChatController::class, 'rename'])->name('chat.conversations.rename')->middleware('auth');
+Route::delete('/chat/conversations/{sessionId}', [ChatController::class, 'destroy'])->name('chat.conversations.destroy')->middleware('auth');
 Route::post('/chat/message', [ChatController::class, 'message'])->name('chat.message')->middleware(['auth', 'throttle:chat-messages']);
 Route::post('/chat/messages/{message}/feedback', [ChatController::class, 'feedback'])->name('chat.feedback')->middleware('auth');
 Route::post('/chat/clear', [ChatController::class, 'clear'])->name('chat.clear')->middleware('auth');
@@ -137,6 +140,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
     Route::put('/profile/password', [\App\Http\Controllers\Auth\PasswordController::class, 'update'])->name('profile.password.update');
+    Route::put('/profile/recovery-options', [\App\Http\Controllers\ProfileSecurityQuestionController::class, 'update'])->name('profile.recovery-options.update')->middleware('throttle:10,1');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Catalog records are managed from the admin panel; normal accounts can

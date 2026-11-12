@@ -36,7 +36,14 @@
             {{-- Submitter info --}}
             <div class="fh-admin-feedback-sender overflow-hidden rounded-xl border border-violet-400/20 bg-gradient-to-br from-gray-900 via-gray-900 to-violet-950/40 text-sm shadow-lg shadow-violet-950/10">
                 <div class="flex items-center gap-4 border-b border-gray-800 p-5">
-                    <img src="{{ $submitterUnavailable ? asset('images/fanhub-avatar.svg') : ($feedback->user?->avatarUrl() ?? asset('images/fanhub-avatar.svg')) }}" data-fallback-avatar="{{ asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src=this.dataset.fallbackAvatar" alt="{{ $submitterUnavailable ? 'Unavailable' : ($feedback->user?->name ?? $feedback->name ?? 'Visitor') }} profile photo" class="h-16 w-16 rounded-full border-2 border-violet-400/50 bg-gray-800 object-cover shadow-md shadow-violet-900/30">
+                    @if (! $submitterUnavailable && $feedback->user)
+                        <button type="button" data-avatar-lightbox-trigger data-avatar-src="{{ $feedback->user->avatarUrl() }}" data-avatar-alt="{{ $feedback->user->name }} profile photo" aria-label="Preview {{ $feedback->user->name }}'s profile photo" title="Preview profile photo" class="fh-avatar-hoverable relative block h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-violet-400/50 bg-gray-800 p-0 shadow-md shadow-violet-900/30">
+                            <img src="{{ $feedback->user->avatarUrl() }}" data-fallback-avatar="{{ asset('images/fanhub-avatar.svg') }}" onerror="this.onerror=null;this.src=this.dataset.fallbackAvatar" alt="" class="h-full w-full rounded-full object-cover">
+                            <span class="fh-avatar-hover-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5M10.8 8.5v4.6m-2.3-2.3h4.6"/></svg></span>
+                        </button>
+                    @else
+                        <img src="{{ asset('images/fanhub-avatar.svg') }}" alt="{{ $submitterUnavailable ? 'Unavailable' : ($feedback->name ?? 'Visitor') }} profile photo" class="h-16 w-16 shrink-0 rounded-full border-2 border-violet-400/50 bg-gray-800 object-cover shadow-md shadow-violet-900/30">
+                    @endif
                     <div class="min-w-0 flex-1">
                         <p class="mb-1 text-[11px] font-semibold uppercase tracking-[.18em] text-violet-300">Message sender</p>
                         <h2 @class(['truncate text-lg font-bold text-white' => ! $submitterUnavailable, 'truncate text-lg font-bold text-rose-300' => $submitterUnavailable])>{{ $submitterUnavailable ? 'Unavailable' : ($feedback->user?->name ?? $feedback->name ?? 'Anonymous') }}</h2>

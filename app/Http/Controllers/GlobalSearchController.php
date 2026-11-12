@@ -67,7 +67,7 @@ class GlobalSearchController extends Controller
         abort_if(mb_strlen($term) < 2, 422, 'Enter at least 2 characters to search.');
         $like = '%'.$term.'%';
 
-        $contents = Content::query()->with('category')->where('status', 'published')->whereNotIn('type', ['music', 'podcast'])
+        $contents = Content::query()->with('category')->where('status', 'published')->excludeAudioContent()
             ->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('body', 'like', $like))
             ->orderByDesc('views_count')->limit(5)->get()
             ->map(fn (Content $item) => $this->result(

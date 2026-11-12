@@ -40,7 +40,7 @@
                 </div>
                 <button type="submit" class="fh-auth-submit"><span class="fh-auth-btn-text">Continue</span></button>
             </form>
-            <p class="fh-recovery-footer"><a href="{{ route('login') }}" class="fh-auth-forgot">Back to sign in</a></p>
+            <p class="fh-recovery-footer"><a href="{{ route('phone.recovery.form') }}" class="fh-auth-forgot">Forgot mobile instead?</a> <span aria-hidden="true">·</span> <a href="{{ route('login') }}" class="fh-auth-forgot">Back to sign in</a></p>
         </section>
     </main>
 </body>

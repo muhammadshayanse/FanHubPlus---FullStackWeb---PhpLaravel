@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use App\Support\AvatarStorage;
 use App\Models\Merchandise;
 use App\Models\Event;
@@ -58,7 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function displayName(): string
     {
-        return $this->isSuperAdmin() ? 'Muhammad Shayan' : $this->name;
+        return $this->isSuperAdmin() ? 'Shayan Developer' : $this->name;
     }
 
     public function isOrganizer(): bool
@@ -147,6 +148,47 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return $this->defaultAvatarUrl();
+    }
+
+    public function hasAvatarPhoto(): bool
+    {
+        return AvatarStorage::exists($this->avatar);
+    }
+
+    public function avatarSource(): string
+    {
+        $path = AvatarStorage::normalize($this->avatar);
+        $filename = strtolower(basename((string) $path));
+
+        if (str_starts_with($filename, 'google-')) {
+            return 'google';
+        }
+
+        if (str_starts_with($filename, 'upload-')) {
+            return 'upload';
+        }
+
+        if (! $this->firebase_uid) {
+            return 'upload';
+        }
+
+        // Older avatars predate source markers. Google thumbnails were stored
+        // at 96px; manually uploaded profile photos are normally larger.
+        if ($path) {
+            $imagePath = public_path($path);
+            if (! is_file($imagePath) && Storage::disk('public')->exists($path)) {
+                $imagePath = Storage::disk('public')->path($path);
+            }
+
+            if (is_file($imagePath)) {
+                $dimensions = @getimagesize($imagePath);
+                if (is_array($dimensions) && max($dimensions[0], $dimensions[1]) > 128) {
+                    return 'upload';
+                }
+            }
+        }
+
+        return 'google';
     }
 
     public function defaultAvatarUrl(): string

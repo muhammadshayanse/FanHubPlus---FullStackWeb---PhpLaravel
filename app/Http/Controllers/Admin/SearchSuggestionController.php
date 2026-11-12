@@ -28,7 +28,7 @@ class SearchSuggestionController extends Controller
         $items = match ($data['scope']) {
             'users' => User::withTrashed()->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('email', 'like', $like))
                 ->orderBy('name')->limit(7)->get()->map(fn ($item) => ['label' => $item->name.' — '.$item->email, 'value' => $item->name]),
-            'contents' => Content::withTrashed()->whereNotIn('type', ['music', 'podcast'])->where('title', 'like', $like)
+            'contents' => Content::withTrashed()->excludeAudioContent()->where('title', 'like', $like)
                 ->orderBy('title')->limit(7)->pluck('title')->map(fn ($title) => ['label' => $title, 'value' => $title]),
             'articles' => Article::withTrashed()->where('title', 'like', $like)->orderBy('title')->limit(7)->pluck('title')->map(fn ($title) => ['label' => $title, 'value' => $title]),
             'events' => Event::withTrashed()->where('title', 'like', $like)->orderBy('title')->limit(7)->pluck('title')->map(fn ($title) => ['label' => $title, 'value' => $title]),

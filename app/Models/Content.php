@@ -75,6 +75,14 @@ class Content extends Model
         });
     }
 
+    /** Keep legacy records with a null type visible while hiding audio-only entries. */
+    public function scopeExcludeAudioContent(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $typeQuery) => $typeQuery
+            ->whereNull('type')
+            ->orWhereNotIn('type', ['music', 'podcast']));
+    }
+
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query

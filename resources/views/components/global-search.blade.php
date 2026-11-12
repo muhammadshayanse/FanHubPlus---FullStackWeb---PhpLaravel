@@ -1,4 +1,4 @@
-<div id="fhGlobalSearch" class="fh-global-search" data-search-url="{{ route('search.global') }}" data-search-history-url="{{ route('search.history.index') }}" data-user-id="{{ auth()->id() ?? 'guest' }}" aria-hidden="true">
+<div id="fhGlobalSearch" class="fh-global-search" data-search-url="{{ route('search.global') }}" data-search-history-url="{{ route('search.history.index') }}" data-user-id="{{ auth()->id() ?? 'guest' }}" aria-hidden="true" inert>
     <div class="fh-global-search__dialog" role="dialog" aria-modal="true" aria-labelledby="fhGlobalSearchTitle">
         <div class="fh-global-search__heading">
             <div>

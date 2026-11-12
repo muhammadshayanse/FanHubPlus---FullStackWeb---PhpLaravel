@@ -1,11 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-white leading-tight">
-            Welcome back, {{ Auth::user()->name }}
-        </h2>
+        <div class="fh-dashboard-heading">
+            <span class="fh-dashboard-heading__eyebrow">Your FanHub+</span>
+            <h1>Welcome back, {{ Auth::user()->name }}</h1>
+            <p>Pick up where you left off and keep your fandom close.</p>
+        </div>
     </x-slot>
 
-    <div class="py-8">
+    <div class="fh-dashboard-page py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             {{-- Stats --}}

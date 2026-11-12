@@ -13,24 +13,148 @@
                     ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
                     : preference;
                 document.documentElement.setAttribute('data-theme', theme);
+                const fontSize = localStorage.getItem('fh_fontSize') || 'md';
+                document.documentElement.style.fontSize = ({ sm: '14px', md: '16px', lg: '18px' })[fontSize] || '16px';
             } catch (_) {
                 document.documentElement.setAttribute('data-theme', 'dark');
+                document.documentElement.style.fontSize = '16px';
             }
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        #filter-form select.fh-explore-select {
-            appearance: none;
-            -webkit-appearance: none;
-            padding-right: 2.75rem !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m6 8 4 4 4-4' stroke='%239ca3af' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-            background-position: right .8rem center;
-            background-repeat: no-repeat;
-            background-size: 1rem 1rem;
+        #filter-form .fh-explore-select {
+            position: relative;
+            min-height: 2.65rem;
+            height: 2.65rem;
+            padding: .45rem .8rem !important;
+            border-color: rgb(71 85 105 / .78);
+            background-color: rgb(30 41 59 / .88);
+            color: #f8fafc;
+            box-shadow: 0 5px 16px rgb(0 0 0 / .14), inset 0 1px 0 rgb(255 255 255 / .035);
+            transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
         }
-        [data-theme="light"] #filter-form select.fh-explore-select {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m6 8 4 4 4-4' stroke='%2364758b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        #filter-form .fh-select-wrap {
+            position: relative;
+            display: inline-block;
+            flex: 0 0 auto;
+        }
+        #filter-form .fh-custom-select {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .65rem;
+            border: 1px solid rgb(71 85 105 / .78);
+            border-radius: .65rem;
+            text-align: left;
+            font-size: .875rem;
+            cursor: pointer;
+        }
+        #filter-form .fh-custom-select__arrow {
+            position: absolute;
+            top: calc(50% - .2rem);
+            right: .9rem;
+            width: .5rem;
+            height: .5rem;
+            border-right: 2px solid #c4b5fd;
+            border-bottom: 2px solid #c4b5fd;
+            transform: rotate(45deg);
+            transition: transform .2s ease, border-color .2s ease;
+            pointer-events: none;
+        }
+        #filter-form .fh-custom-select__arrow.is-open {
+            top: calc(50% - .05rem);
+            transform: rotate(225deg);
+            border-color: #a5b4fc;
+        }
+        #filter-form .fh-select-menu {
+            position: absolute;
+            z-index: 50;
+            top: calc(100% + .3rem);
+            left: 0;
+            width: max(100%, 9rem);
+            max-height: 14rem;
+            overflow-y: auto;
+            padding: .3rem;
+            border: 1px solid rgb(100 116 139 / .55);
+            border-radius: .65rem;
+            background: #10141f;
+            box-shadow: 0 14px 28px rgb(0 0 0 / .42), 0 1px 0 rgb(255 255 255 / .04) inset;
+            transform-origin: top left;
+        }
+        #filter-form .fh-select-option {
+            display: block;
+            width: 100%;
+            padding: .46rem .62rem;
+            border: 0;
+            border-radius: .4rem;
+            background: transparent;
+            color: #d1d5db;
+            text-align: left;
+            font-size: .84rem;
+            cursor: pointer;
+            transition: color .12s ease, background-color .12s ease;
+        }
+        #filter-form .fh-select-option:hover,
+        #filter-form .fh-select-option:focus-visible {
+            outline: none;
+            color: #fff;
+            background: rgb(148 163 184 / .13);
+        }
+        #filter-form .fh-select-option.is-selected {
+            color: #e0e7ff;
+            background: rgb(99 102 241 / .19);
+            box-shadow: inset 2px 0 #818cf8;
+        }
+        #filter-form .fh-custom-select[aria-label="Sort by"] { width: 11rem; }
+        #filter-form .fh-custom-select[aria-label="Category"],
+        #filter-form .fh-custom-select[aria-label="Genre"] { width: 12rem; }
+        #filter-form .fh-custom-select[aria-label="Year"],
+        #filter-form .fh-custom-select[aria-label="Content type"] { width: 8.5rem; }
+        #filter-form .fh-custom-select[aria-label="Minimum rating"] { width: 6rem; }
+        #filter-form .fh-custom-select:hover {
+            border-color: rgb(129 140 248 / .8);
+            background-color: rgb(38 49 70 / .98);
+        }
+        #filter-form .fh-custom-select:focus-visible {
+            outline: none;
+            border-color: rgb(129 140 248);
+            box-shadow: 0 0 0 3px rgb(99 102 241 / .24), 0 8px 22px rgb(0 0 0 / .22);
+        }
+        [data-theme="light"] #filter-form .fh-custom-select {
+            color: #1e293b;
+            border-color: #cbd5e1;
+            background-color: #fff;
+            box-shadow: 0 4px 12px rgb(15 23 42 / .07), inset 0 1px 0 #fff;
+        }
+        [data-theme="light"] #filter-form .fh-custom-select__arrow { border-color: #6366f1; }
+        [data-theme="light"] #filter-form .fh-select-menu {
+            border-color: #c7d2fe;
+            background: #fff;
+            box-shadow: 0 18px 40px rgb(15 23 42 / .2);
+        }
+        [data-theme="light"] #filter-form .fh-select-option {
+            color: #1e293b;
+        }
+        [data-theme="light"] #filter-form .fh-select-option:hover,
+        [data-theme="light"] #filter-form .fh-select-option:focus-visible {
+            color: #1e1b4b;
+            background: #f1f5f9;
+        }
+        [data-theme="light"] #filter-form .fh-select-option.is-selected {
+            color: #312e81;
+            background: #e0e7ff;
+            box-shadow: inset 2px 0 #6366f1;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #filter-form .fh-custom-select,
+            #filter-form .fh-custom-select__arrow,
+            #filter-form .fh-select-option { transition: none; }
+        }
+        @media (max-width: 640px) {
+            #filter-form .fh-custom-select[aria-label="Sort by"] { width: 100%; }
+            #filter-form .fh-custom-select[aria-label="Category"],
+            #filter-form .fh-custom-select[aria-label="Genre"] { width: min(12rem, calc(50vw - 2rem)); }
         }
     </style>
 </head>
@@ -64,14 +188,9 @@
             </div>
 
             {{-- Sort --}}
-            <select name="sort" onchange="document.getElementById('filter-form').submit()"
-                    class="fh-explore-select bg-gray-800 border border-gray-700 text-white rounded-lg px-4 py-2.5
-                           text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-44">
-                <option value="newest" {{ in_array($sort, ['newest', 'latest']) ? 'selected' : '' }}>Newest</option>
-                <option value="trending" {{ in_array($sort, ['trending', 'popular']) ? 'selected' : '' }}>Trending</option>
-                <option value="rating" {{ $sort === 'rating' ? 'selected' : '' }}>Top rated</option>
-                <option value="views" {{ $sort === 'views' ? 'selected' : '' }}>Most viewed</option>
-            </select>
+            <x-explore-dropdown name="sort" label="Sort by"
+                :selected="in_array($sort, ['newest', 'latest']) ? 'newest' : (in_array($sort, ['trending', 'popular']) ? 'trending' : $sort)"
+                :options="[['value' => 'newest', 'label' => 'Newest'], ['value' => 'trending', 'label' => 'Trending'], ['value' => 'rating', 'label' => 'Top rated'], ['value' => 'views', 'label' => 'Most viewed']]" />
 
             {{-- Toggle filters button (mobile) --}}
             <button type="button" @click="open = !open"
@@ -95,60 +214,29 @@
         <div :class="open ? 'flex' : 'hidden sm:flex'" class="flex-wrap gap-3 mb-4">
 
             {{-- Category --}}
-            <select name="category" onchange="document.getElementById('filter-form').submit()"
-                    class="fh-explore-select bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2
-                           text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="">All Categories</option>
-                @foreach ($categories as $cat)
-                    <option value="{{ $cat->id }}" {{ ($filters['category'] ?? '') == $cat->id ? 'selected' : '' }}>
-                        {{ $cat->name }}
-                    </option>
-                @endforeach
-            </select>
+            <x-explore-dropdown name="category" label="Category"
+                :selected="(string) ($filters['category'] ?? '')"
+                :options="$categories->map(fn ($cat) => ['value' => (string) $cat->id, 'label' => $cat->name])->prepend(['value' => '', 'label' => 'All Categories'])->values()->all()" />
 
             {{-- Genre --}}
-            <select name="genre" onchange="document.getElementById('filter-form').submit()"
-                    class="fh-explore-select bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2
-                           text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="">All Genres</option>
-                @foreach ($genres as $g)
-                    <option value="{{ $g }}" {{ ($filters['genre'] ?? '') === $g ? 'selected' : '' }}>
-                        {{ $g }}
-                    </option>
-                @endforeach
-            </select>
+            <x-explore-dropdown name="genre" label="Genre"
+                :selected="(string) ($filters['genre'] ?? '')"
+                :options="collect($genres)->map(fn ($genre) => ['value' => (string) $genre, 'label' => (string) $genre])->prepend(['value' => '', 'label' => 'All Genres'])->values()->all()" />
 
             {{-- Year --}}
-            <select name="year" onchange="document.getElementById('filter-form').submit()"
-                    class="fh-explore-select bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2
-                           text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="">All Years</option>
-                @foreach ($years as $y)
-                    <option value="{{ $y }}" {{ ($filters['year'] ?? '') == $y ? 'selected' : '' }}>
-                        {{ $y }}
-                    </option>
-                @endforeach
-            </select>
+            <x-explore-dropdown name="year" label="Year"
+                :selected="(string) ($filters['year'] ?? '')"
+                :options="collect($years)->map(fn ($year) => ['value' => (string) $year, 'label' => (string) $year])->prepend(['value' => '', 'label' => 'All Years'])->values()->all()" />
 
             {{-- Type --}}
-            <select name="type" onchange="document.getElementById('filter-form').submit()"
-                    class="fh-explore-select bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2
-                           text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="">All Types</option>
-                @foreach ($types as $t)
-                    <option value="{{ $t }}" {{ ($filters['type'] ?? '') === $t ? 'selected' : '' }}>
-                        {{ ucfirst($t) }}
-                    </option>
-                @endforeach
-            </select>
+            <x-explore-dropdown name="type" label="Content type"
+                :selected="(string) ($filters['type'] ?? '')"
+                :options="collect($types)->map(fn ($type) => ['value' => (string) $type, 'label' => ucfirst($type)])->prepend(['value' => '', 'label' => 'All Types'])->values()->all()" />
 
             <label class="text-sm text-gray-400 flex items-center gap-2">Minimum rating
-                <select name="min_rating" class="fh-explore-select bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2">
-                    <option value="">Any</option>
-                    @foreach ([3, 4, 5] as $rating)
-                        <option value="{{ $rating }}" @selected(($filters['min_rating'] ?? '') == $rating)>{{ $rating }}+</option>
-                    @endforeach
-                </select>
+                <x-explore-dropdown name="min_rating" label="Minimum rating"
+                    :selected="(string) ($filters['min_rating'] ?? '')"
+                    :options="[['value' => '', 'label' => 'Any'], ['value' => '3', 'label' => '3+'], ['value' => '4', 'label' => '4+'], ['value' => '5', 'label' => '5+']]" />
             </label>
 
         </div>
@@ -211,7 +299,7 @@
             </a>
         </div>
     @else
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        <div class="fh-explore-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach ($contents as $content)
                 <x-content-card :content="$content" />
             @endforeach

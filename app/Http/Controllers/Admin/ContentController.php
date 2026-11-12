@@ -18,7 +18,7 @@ class ContentController extends Controller
     public function index(Request $request): View
     {
         $contents = Content::withTrashed()->with(['user', 'category'])
-            ->whereNotIn('type', ['music', 'podcast'])
+            ->excludeAudioContent()
             ->when($request->search, fn($q, $s) => $q->where('title', 'like', "%$s%"))
             ->when($request->category, fn($q, $v) => $q->where('category_id', $v))
             ->when($request->status, fn($q, $v) => $v === 'trashed' ? $q->onlyTrashed() : $q->where('status', $v))
